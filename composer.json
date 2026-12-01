@@ -1,5 +1,8 @@
 {
-    "name": "edwinylil1/laravelshoppingcart",
+    "name": "ahinest/laravelshoppingcart",
+    "replace": {
+        "edwinylil1/laravelshoppingcart": "self.version"
+    },
     "description": "Laravel Shopping cart VE",
     "keywords": ["laravel", "shoppingcart", "ve"],
     "license": "MIT",

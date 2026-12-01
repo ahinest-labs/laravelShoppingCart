@@ -11,9 +11,9 @@ for adjusted invoice bases; `content()` retains original product attributes.
 [![Laravel 10.x](https://img.shields.io/badge/Laravel-10.x-red.svg)](https://laravel.com/docs/10.x)
 [![Laravel 11.x](https://img.shields.io/badge/Laravel-11.x-red.svg)](https://laravel.com/docs/11.x)
 [![Laravel 12.x](https://img.shields.io/badge/Laravel-12.x-red.svg)](https://laravel.com/docs/12.x)
-[![Latest Stable Version](http://poser.pugx.org/edwinylil1/laravelshoppingcart/v)](https://packagist.org/packages/edwinylil1/laravelshoppingcart)
-[![Total Downloads](http://poser.pugx.org/edwinylil1/laravelshoppingcart/downloads)](https://packagist.org/packages/edwinylil1/laravelshoppingcart)
-[![License](http://poser.pugx.org/edwinylil1/laravelshoppingcart/license)](https://packagist.org/packages/edwinylil1/laravelshoppingcart)
+[![Latest Stable Version](http://poser.pugx.org/ahinest/laravelshoppingcart/v)](https://packagist.org/packages/ahinest/laravelshoppingcart)
+[![Total Downloads](http://poser.pugx.org/ahinest/laravelshoppingcart/downloads)](https://packagist.org/packages/ahinest/laravelshoppingcart)
+[![License](http://poser.pugx.org/ahinest/laravelshoppingcart/license)](https://packagist.org/packages/ahinest/laravelshoppingcart)
 
 ## Use guide:
 
@@ -28,7 +28,7 @@ We can add the dependency in our `composer.json` file:
 ```json
 {
     "require": {
-        "edwinylil1/laravelshoppingcart": "^3.0"
+        "ahinest/laravelshoppingcart": "^3.0"
     }
 }
 ```
@@ -36,7 +36,7 @@ We can add the dependency in our `composer.json` file:
 or execute
 
 ```bash
-    composer require edwinylil1/laravelshoppingcart
+    composer require ahinest/laravelshoppingcart
 ```
 
 When upgrading from 2.x, review [CHANGELOG.md](CHANGELOG.md) and the
