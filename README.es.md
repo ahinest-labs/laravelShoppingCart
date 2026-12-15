@@ -6,18 +6,28 @@ la [guía de ajustes y migración](docs/adjustments.es.md) para la API completa,
 orden matemático, precisión y cambios de compatibilidad. Usar `summary()` para
 las bases ajustadas de la factura; `content()` conserva los atributos originales.
 
-### Compatibility:
-[![Laravel 10.x](https://img.shields.io/badge/Laravel-10.x-red.svg)](https://laravel.com/docs/10.x)
+### Compatibilidad:
+
 [![Laravel 11.x](https://img.shields.io/badge/Laravel-11.x-red.svg)](https://laravel.com/docs/11.x)
 [![Laravel 12.x](https://img.shields.io/badge/Laravel-12.x-red.svg)](https://laravel.com/docs/12.x)
+[![Laravel 13.x](https://img.shields.io/badge/Laravel-13.x-red.svg)](https://laravel.com/docs/13.x)
 
 [![Latest Stable Version](http://poser.pugx.org/ahinest/laravelshoppingcart/v)](https://packagist.org/packages/ahinest/laravelshoppingcart)
 [![Total Downloads](http://poser.pugx.org/ahinest/laravelshoppingcart/downloads)](https://packagist.org/packages/ahinest/laravelshoppingcart)
 [![License](http://poser.pugx.org/ahinest/laravelshoppingcart/license)](https://packagist.org/packages/ahinest/laravelshoppingcart)
 
+**Compatibilidad activa.** El [flujo principal](.github/workflows/tests.yml)
+prueba Laravel 11 y 12 (PHP 8.2+) y Laravel 13 (PHP 8.3+) en cada push y
+pull request. La compatibilidad con Laravel 13 comienza en Laravel Shopping Cart 3.1.0.
+
+**Compatibilidad legacy.** El paquete sigue declarando Laravel 10 y PHP `^8.1`.
+El [flujo legacy](.github/workflows/tests-legacy.yml) se ejecuta semanalmente y
+de forma manual. Actualmente, Composer bloquea la instalación antes de ejecutar
+las pruebas por los [avisos de seguridad de Carbon 2.x](CHANGELOG.es.md).
+
 ## Gu&iacute;a de uso:
-[![en](https://img.shields.io/badge/lang-en-red.svg)](https://github.com/J-E-L-E-Dev/laravelShoppingCart)
-[![es](https://img.shields.io/badge/lang-es-yellow.svg)](https://github.com/J-E-L-E-Dev/laravelShoppingCart/blob/main/README.es.md)
+[![en](https://img.shields.io/badge/lang-en-red.svg)](https://github.com/ahinest-labs/laravelShoppingCart)
+[![es](https://img.shields.io/badge/lang-es-yellow.svg)](https://github.com/ahinest-labs/laravelShoppingCart/blob/main/README.es.md)
 
 Laravel Shopping Cart es un paquete de carrito de compras que permite manejar diferentes tasas de impuestos para los productos.
 
@@ -28,7 +38,7 @@ Podemos agregar la dependencia en nuestro archivo `composer.json`:
 ```json
 {
     "require": {
-        "ahinest/laravelshoppingcart": "^3.0"
+        "ahinest/laravelshoppingcart": "^3.1"
     }
 }
 ```

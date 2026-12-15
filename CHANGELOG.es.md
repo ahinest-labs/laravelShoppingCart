@@ -6,6 +6,28 @@ Todos los cambios relevantes del proyecto serán documentados en este archivo.
 
 El proyecto sigue [Versionado Semántico](https://semver.org/).
 
+## [3.1.0] - Sin publicar
+
+### Agregado
+
+- Compatibilidad con Laravel / Illuminate 13 desde PHP 8.3. El paquete conserva el requisito de PHP `^8.1`.
+- Cobertura en GitHub Actions para Laravel 13 con PHP 8.3, 8.4 y 8.5.
+
+### Cambiado
+
+- El flujo principal prueba las nueve combinaciones con compatibilidad activa de Laravel 11 a 13 en cada push y pull request. Un flujo legacy independiente ejecuta las cuatro combinaciones de Laravel 10 (PHP 8.1–8.4) semanalmente y de forma manual.
+- CI usa `actions/checkout@v7.0.1` y restricciones temporales de Composer. Mantiene `illuminate/database` e `illuminate/config` en `require-dev` y verifica la versión mayor de cada componente Illuminate instalado.
+
+### Limitación conocida
+
+El paquete mantiene la compatibilidad legacy declarada con Laravel 10, pero la resolución de dependencias bloquea sus pruebas. Laravel 10 requiere Carbon 2.x. Composer bloquea todas las versiones 2.x disponibles hasta la 2.73.0 por `PKSA-4m8w-st5d-6d84` y `PKSA-f7y1-63y2-26n7`. Las versiones anteriores a 2.72.6 también están afectadas por `PKSA-csyb-yc4p-mnbs`.
+
+## [3.0.1] - 2026-12-01
+
+### Cambiado
+
+- El paquete Composer cambió de nombre de `edwinylil1/laravelshoppingcart` a `ahinest/laravelshoppingcart`. El nuevo paquete declara el nombre anterior en `replace`. Sin cambios funcionales.
+
 ## [3.0.0] - 2026-09-18
 
 **v3.0.0 - Fiscal Precision and Integrity**

@@ -12,19 +12,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # Laravel / Illuminate 10
-          - php: '8.1'
-            illuminate: '^10.0'
-
-          - php: '8.2'
-            illuminate: '^10.0'
-
-          - php: '8.3'
-            illuminate: '^10.0'
-
-          - php: '8.4'
-            illuminate: '^10.0'
-
           # Laravel / Illuminate 11
           - php: '8.2'
             illuminate: '^11.0'
@@ -45,11 +32,21 @@ jobs:
           - php: '8.4'
             illuminate: '^12.0'
 
+          # Laravel / Illuminate 13
+          - php: '8.3'
+            illuminate: '^13.0'
+
+          - php: '8.4'
+            illuminate: '^13.0'
+
+          - php: '8.5'
+            illuminate: '^13.0'
+
     name: PHP ${{ matrix.php }} / Illuminate ${{ matrix.illuminate }}
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7.0.1
         with:
           fetch-depth: 2
 
@@ -63,19 +60,37 @@ jobs:
           php-version: ${{ matrix.php }}
           coverage: none
 
-      - name: Install Illuminate version
-        run: |
-          composer require \
-            "illuminate/collections:${{ matrix.illuminate }}" \
-            "illuminate/support:${{ matrix.illuminate }}" \
-            "illuminate/session:${{ matrix.illuminate }}" \
-            "illuminate/events:${{ matrix.illuminate }}" \
-            "illuminate/database:${{ matrix.illuminate }}" \
-            "illuminate/config:${{ matrix.illuminate }}" \
-            --no-update
-
       - name: Install dependencies
-        run: composer update --prefer-dist --no-interaction
+        env:
+          ILLUMINATE: ${{ matrix.illuminate }}
+        run: |
+          composer update --prefer-dist --no-interaction \
+            --with "illuminate/collections:$ILLUMINATE" \
+            --with "illuminate/support:$ILLUMINATE" \
+            --with "illuminate/session:$ILLUMINATE" \
+            --with "illuminate/events:$ILLUMINATE" \
+            --with "illuminate/database:$ILLUMINATE" \
+            --with "illuminate/config:$ILLUMINATE"
+
+      - name: Verify installed Illuminate versions
+        shell: php {0}
+        env:
+          ILLUMINATE: ${{ matrix.illuminate }}
+        run: |
+          <?php
+          use Composer\InstalledVersions;
+
+          require 'vendor/autoload.php';
+          $major = (int) ltrim(getenv('ILLUMINATE'), '^');
+          foreach (InstalledVersions::getInstalledPackages() as $package) {
+              if (!str_starts_with($package, 'illuminate/')) {
+                  continue;
+              }
+              $version = InstalledVersions::getVersion($package);
+              if ((int) $version !== $major) {
+                  throw new RuntimeException("Expected $package $major.x, found $version");
+              }
+          }
 
       - name: Validate Composer
         run: composer validate --strict
