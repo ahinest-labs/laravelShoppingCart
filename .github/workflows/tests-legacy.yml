@@ -1,0 +1,83 @@
+name: Legacy tests (Laravel 10)
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 10 * * 1'
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Laravel / Illuminate 10
+          - php: '8.1'
+            illuminate: '^10.0'
+
+          - php: '8.2'
+            illuminate: '^10.0'
+
+          - php: '8.3'
+            illuminate: '^10.0'
+
+          - php: '8.4'
+            illuminate: '^10.0'
+
+    name: PHP ${{ matrix.php }} / Illuminate ${{ matrix.illuminate }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 2
+
+      - name: Check diff
+        # Comparar el commit seleccionado con su primer padre.
+        run: git diff --check HEAD^ HEAD
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+
+      - name: Install dependencies
+        env:
+          ILLUMINATE: ${{ matrix.illuminate }}
+        run: |
+          composer update --prefer-dist --no-interaction \
+            --with "illuminate/collections:$ILLUMINATE" \
+            --with "illuminate/support:$ILLUMINATE" \
+            --with "illuminate/session:$ILLUMINATE" \
+            --with "illuminate/events:$ILLUMINATE" \
+            --with "illuminate/database:$ILLUMINATE" \
+            --with "illuminate/config:$ILLUMINATE"
+
+      - name: Verify installed Illuminate versions
+        shell: php {0}
+        env:
+          ILLUMINATE: ${{ matrix.illuminate }}
+        run: |
+          <?php
+          use Composer\InstalledVersions;
+
+          require 'vendor/autoload.php';
+          $major = (int) ltrim(getenv('ILLUMINATE'), '^');
+          foreach (InstalledVersions::getInstalledPackages() as $package) {
+              if (!str_starts_with($package, 'illuminate/')) {
+                  continue;
+              }
+              $version = InstalledVersions::getVersion($package);
+              if ((int) $version !== $major) {
+                  throw new RuntimeException("Expected $package $major.x, found $version");
+              }
+          }
+
+      - name: Validate Composer
+        run: composer validate --strict
+
+      - name: Run tests
+        run: composer test

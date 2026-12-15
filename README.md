@@ -8,17 +8,27 @@ for adjusted invoice bases; `content()` retains original product attributes.
 
 ### Compatibility:
 
-[![Laravel 10.x](https://img.shields.io/badge/Laravel-10.x-red.svg)](https://laravel.com/docs/10.x)
 [![Laravel 11.x](https://img.shields.io/badge/Laravel-11.x-red.svg)](https://laravel.com/docs/11.x)
 [![Laravel 12.x](https://img.shields.io/badge/Laravel-12.x-red.svg)](https://laravel.com/docs/12.x)
+[![Laravel 13.x](https://img.shields.io/badge/Laravel-13.x-red.svg)](https://laravel.com/docs/13.x)
+
 [![Latest Stable Version](http://poser.pugx.org/ahinest/laravelshoppingcart/v)](https://packagist.org/packages/ahinest/laravelshoppingcart)
 [![Total Downloads](http://poser.pugx.org/ahinest/laravelshoppingcart/downloads)](https://packagist.org/packages/ahinest/laravelshoppingcart)
 [![License](http://poser.pugx.org/ahinest/laravelshoppingcart/license)](https://packagist.org/packages/ahinest/laravelshoppingcart)
 
+**Active support.** The [main workflow](.github/workflows/tests.yml) tests
+Laravel 11 and 12 (PHP 8.2+) and Laravel 13 (PHP 8.3+) on every push and
+pull request. Laravel 13 support starts with Laravel Shopping Cart 3.1.0.
+
+**Legacy support.** The package still declares Laravel 10 and PHP `^8.1`.
+The [legacy workflow](.github/workflows/tests-legacy.yml) runs weekly and
+on demand. Composer currently blocks installation before the tests can run
+because of [Carbon 2.x security advisories](CHANGELOG.md).
+
 ## Use guide:
 
-[![en](https://img.shields.io/badge/lang-en-red.svg)](https://github.com/J-E-L-E-Dev/laravelShoppingCart)
-[![es](https://img.shields.io/badge/lang-es-yellow.svg)](https://github.com/J-E-L-E-Dev/laravelShoppingCart/blob/main/README.es.md)
+[![en](https://img.shields.io/badge/lang-en-red.svg)](https://github.com/ahinest-labs/laravelShoppingCart)
+[![es](https://img.shields.io/badge/lang-es-yellow.svg)](https://github.com/ahinest-labs/laravelShoppingCart/blob/main/README.es.md)
 Laravel Shopping Cart is a shopping cart package that allows handling different tax rates for products.
 
 ## Installation
@@ -28,7 +38,7 @@ We can add the dependency in our `composer.json` file:
 ```json
 {
     "require": {
-        "ahinest/laravelshoppingcart": "^3.0"
+        "ahinest/laravelshoppingcart": "^3.1"
     }
 }
 ```
