@@ -6,7 +6,7 @@ Todos los cambios relevantes del proyecto serán documentados en este archivo.
 
 El proyecto sigue [Versionado Semántico](https://semver.org/).
 
-## [3.1.0] - Sin publicar
+## [3.1.0] - 2026-12-15
 
 ### Agregado
 
