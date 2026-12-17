@@ -1,39 +1,53 @@
 # Laravel Shopping Cart
 
-El carrito admite costos ITEM/PRORATED persistentes, propinas, descuentos por línea
-y documento, observaciones estructuradas y búsqueda segura por código. Consultar
-la [guía de ajustes y migración](docs/adjustments.es.md) para la API completa,
-orden matemático, precisión y cambios de compatibilidad. Usar `summary()` para
-las bases ajustadas de la factura; `content()` conserva los atributos originales.
-
-### Compatibilidad:
-
 [![Laravel 11.x](https://img.shields.io/badge/Laravel-11.x-red.svg)](https://laravel.com/docs/11.x)
 [![Laravel 12.x](https://img.shields.io/badge/Laravel-12.x-red.svg)](https://laravel.com/docs/12.x)
 [![Laravel 13.x](https://img.shields.io/badge/Laravel-13.x-red.svg)](https://laravel.com/docs/13.x)
 
-[![Latest Stable Version](http://poser.pugx.org/ahinest/laravelshoppingcart/v)](https://packagist.org/packages/ahinest/laravelshoppingcart)
-[![Total Downloads](http://poser.pugx.org/ahinest/laravelshoppingcart/downloads)](https://packagist.org/packages/ahinest/laravelshoppingcart)
-[![License](http://poser.pugx.org/ahinest/laravelshoppingcart/license)](https://packagist.org/packages/ahinest/laravelshoppingcart)
+[![CI](https://github.com/ahinest-labs/laravelShoppingCart/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/ahinest-labs/laravelShoppingCart/actions/workflows/tests.yml)
+[![Última versión estable](https://img.shields.io/packagist/v/ahinest/laravelshoppingcart)](https://packagist.org/packages/ahinest/laravelshoppingcart)
+[![Descargas totales](https://img.shields.io/packagist/dt/ahinest/laravelshoppingcart)](https://packagist.org/packages/ahinest/laravelshoppingcart)
+[![Licencia MIT](https://img.shields.io/packagist/l/ahinest/laravelshoppingcart)](https://github.com/ahinest-labs/laravelShoppingCart/blob/main/LICENSE)
 
-**Compatibilidad activa.** El [flujo principal](.github/workflows/tests.yml)
-prueba Laravel 11 y 12 (PHP 8.2+) y Laravel 13 (PHP 8.3+) en cada push y
-pull request. La compatibilidad con Laravel 13 comienza en Laravel Shopping Cart 3.1.0.
+## Guía de uso
 
-**Compatibilidad legacy.** El paquete sigue declarando Laravel 10 y PHP `^8.1`.
-El [flujo legacy](.github/workflows/tests-legacy.yml) se ejecuta semanalmente y
-de forma manual. Actualmente, Composer bloquea la instalación antes de ejecutar
-las pruebas por los [avisos de seguridad de Carbon 2.x](CHANGELOG.es.md).
+[![English](https://img.shields.io/badge/lang-en-red.svg)](README.md)
+[![Español](https://img.shields.io/badge/lang-es-yellow.svg)](README.es.md)
 
-## Gu&iacute;a de uso:
-[![en](https://img.shields.io/badge/lang-en-red.svg)](https://github.com/ahinest-labs/laravelShoppingCart)
-[![es](https://img.shields.io/badge/lang-es-yellow.svg)](https://github.com/ahinest-labs/laravelShoppingCart/blob/main/README.es.md)
+Laravel Shopping Cart guarda productos y ajustes en la sesión de Laravel. Calcula el IVA por alícuota y proporciona los importes finales para facturar.
 
-Laravel Shopping Cart es un paquete de carrito de compras que permite manejar diferentes tasas de impuestos para los productos.
+## Características
+
+- Gestionar cantidades, variantes de producto y carritos independientes. Buscar líneas por `rowId` o código de producto inequívoco.
+- Aplicar costos ITEM y PRORATED, propinas, descuentos de línea y de documento, y observaciones estructuradas.
+- Calcular el IVA con GENERAL, HKA o PNP a una precisión de 0 a 4 decimales. Usar `content()` para los productos originales y `summary()` para las bases ajustadas de la factura.
+- Guardar, restaurar o fusionar carritos en base de datos de forma opcional.
+
+La [guía de ajustes y migración](docs/adjustments.es.md) detalla la API, el orden de cálculo, las reglas de redondeo y los cambios de compatibilidad.
+
+[Instalación](#instalación) · [Configuración](#configuración) · [Uso](#uso) · [API](#api) · [Instancias](#instancias) · [Base de datos](#base-de-datos) · [Colecciones](#colecciones) · [Modelos](#modelos) · [Excepciones](#excepciones) · [Eventos](#eventos) · [Pruebas](#pruebas)
+
+## Requisitos y compatibilidad
+
+El paquete requiere PHP `^8.1` e `illuminate/collections`, `illuminate/support`, `illuminate/session` e `illuminate/events`. La aplicación debe tener habilitadas las sesiones. El mínimo efectivo de PHP depende de la versión de Laravel.
+
+| Laravel | PHP mínimo | PHP probado en GitHub Actions |
+| --- | --- | --- |
+| 11.x | 8.2 | 8.2, 8.3, 8.4 |
+| 12.x | 8.2 | 8.2, 8.3, 8.4 |
+| 13.x | 8.3 | 8.3, 8.4, 8.5 |
+
+El [flujo principal](.github/workflows/tests.yml) prueba estas versiones de Illuminate en cada push y pull request. La compatibilidad con Laravel 13 comienza en Laravel Shopping Cart 3.1.0.
+
+**Laravel 10.x tiene compatibilidad legacy declarada.** El [flujo legacy independiente](.github/workflows/tests-legacy.yml) contempla PHP 8.1–8.4 y se programa semanalmente o se inicia de forma manual. Composer bloquea la instalación por [avisos de seguridad de Carbon 2.x](CHANGELOG.es.md#limitación-conocida). Estas combinaciones siguen sin validar.
 
 ## Instalación
 
-Podemos agregar la dependencia en nuestro archivo `composer.json`:
+```bash
+composer require ahinest/laravelshoppingcart
+```
+
+También se puede añadir el siguiente requisito a `composer.json` y resolverlo con Composer.
 
 ```json
 {
@@ -43,54 +57,28 @@ Podemos agregar la dependencia en nuestro archivo `composer.json`:
 }
 ```
 
-o ejecutar
+Laravel descubre automáticamente `JeleDev\Shoppingcart\ShoppingcartServiceProvider` y el alias `Cart`. Si se desactiva el descubrimiento, registrar el proveedor manualmente e importar la fachada como se indica en [Uso](#uso).
 
-```bash
-    composer require ahinest/laravelshoppingcart
-```
-
-Para actualizar desde 2.x, revisar [CHANGELOG.es.md](CHANGELOG.es.md) y la
-[guía de ajustes](docs/adjustments.es.md#actualización-desde-2x-a-3x): v3 cambia
-la semántica fiscal y la precisión monetaria.
-
-## Gu&iacute;a del usuario
-
-Puede seguir los enlaces para navegar r&aacute;pidamente al tema de su inter&eacute;s.:
-
-* [Instalación](#instalación)
-* [Configuración](#configuración)
-* [Uso](#uso)
-* [Instancias](#instancias)
-* [Base de datos](#base-de-datos)
-* [Colecciones](#colecciones)
-* [Modelos](#modelos)
-* [Excepciones](#excepciones)
-* [Eventos](#eventos)
+**Actualización desde 2.x.** Revisar el [historial](CHANGELOG.es.md) y la [guía de actualización](docs/adjustments.es.md#actualización-desde-2x-a-3x). La versión 3 cambia el significado del IVA de línea y el alcance de la precisión monetaria.
 
 ## Configuración
 
-El carrito almacena su estado activo en el almacenamiento de sesión configurado por Laravel.
+Laravel almacena el carrito activo en la sesión que determina `SESSION_DRIVER` (por ejemplo, `file`, `redis` o `database`). Con `SESSION_DRIVER=database`, Laravel necesita su propia tabla de sesiones. La tabla independiente `shopping_cart` es opcional y solo se requiere para la [persistencia en base de datos](#base-de-datos) con `store()`, `restore()` o `merge()`.
 
-La persistencia en base de datos es opcional y sólo es necesaria cuando se desea
-guardar un carrito para recuperarlo o fusionarlo posteriormente mediante `store()`,
-`restore()` o `merge()`.
+Para personalizar los valores predeterminados, publicar `config/cart.php`.
 
-Por lo tanto, puede utilizar el carrito, productos, costos, descuentos, observaciones
-y `summary()` sin crear la tabla `shopping_cart`.
+```bash
+php artisan vendor:publish --provider="JeleDev\Shoppingcart\ShoppingcartServiceProvider" --tag="config"
+```
 
-El mecanismo de almacenamiento de sesión lo controla Laravel mediante
-`SESSION_DRIVER` (por ejemplo `file`, `redis` o `database`). Si Laravel utiliza
-`SESSION_DRIVER=database`, Laravel puede requerir su propia tabla de sesiones; esa
-tabla es independiente de la tabla opcional `shopping_cart` utilizada por este paquete.
+Activar `cart.destroy_on_logout` para borrar todas las instancias al cerrar sesión. El valor predeterminado es `false`. El punto decimal (`.`) y el separador de miles (vacío por defecto) de `cart.format` solo afectan la presentación.
 
-Cuando se utiliza la persistencia opcional del carrito, el paquete usa de forma
-predeterminada la conexión de base de datos configurada y la tabla `shopping_cart`.
+### Alícuotas
 
-El paquete est&aacute; diseñado para manejar cuatro tasas de impuestos para productos. Si la alicuota se pasa en null, se establece una alicuota predeterminada para los productos.
-
-Las alicuotas con sus valores de tasas por defecto son:
+Si se omite la alícuota del producto o se pasa `null`, se usa `cart.default_aliquot`. Estas son las entradas predeterminadas del arreglo de configuración.
 
 ```php
+return [
     'default_aliquot' => 0,
     'taxes' => [
         '0' => [
@@ -110,137 +98,100 @@ Las alicuotas con sus valores de tasas por defecto son:
             'value' => 31.00
         ]
     ]
+];
 ```
 
-El catálogo fiscal venezolano exige exactamente las claves **0, 1, 2 y 3**:
-son obligatorias y no se pueden eliminar ni agregar claves adicionales.
-Los campos `name` y `value` son configurables. Cada `name` debe ser un string
-no vacío tras quitar espacios exteriores y único, ignorando esos espacios y
-mayúsculas/minúsculas. Cada `value` debe ser numérico, finito y no negativo.
-Una línea fiscal (producto o costo ITEM) fuera de 0..3 provoca
-`InvalidArgumentException`; nunca se ignora silenciosamente.
+El catálogo fiscal venezolano exige exactamente las claves **0, 1, 2 y 3**. Los nombres y las tasas son configurables. Cada `name` debe ser una cadena no vacía al recortar espacios y única al ignorar mayúsculas y espacios exteriores. Cada `value` debe ser numérico, finito y no negativo. Los productos y costos ITEM con una alícuota desconocida provocan `InvalidArgumentException`.
 
-Para Venezuela, el paquete soporta el c&aacute;lculo de facturas para los proveedores fiscales 'The Factory HKA' y 'Desarrollos PNP'
+### Estrategias fiscales y precisión
 
-Hay tres drivers; HKA es el predeterminado. `cart.format.decimals` controla tanto
-presentación como precisión monetaria/fiscal: entero entre **0 y 4**, por defecto **2**.
-Los ejemplos siguientes usan dos decimales e IVA del 16%.
+Para la facturación en Venezuela, `cart.driver` admite GENERAL, HKA (The Factory HKA) y PNP (Desarrollos PNP). HKA es el predeterminado. `cart.format.decimals` controla los cálculos monetarios, el IVA y la presentación. Admite un entero de **0 a 4** y su valor predeterminado es **2**. Los siguientes cálculos usan dos decimales e IVA del 16 %.
 
 | Driver | Base del producto | Cálculo del IVA |
 | --- | --- | --- |
-| GENERAL | HALF_UP a la precisión configurada | HALF_UP del IVA por línea fiscal final; suma por alícuota |
-| HKA | HALF_UP a la precisión configurada | Agrupa bases por alícuota y redondea IVA HALF_UP; reconcilia impuestos individuales |
-| PNP | Truncada para subtotal; conserva cantidad × precio sin cuantizar para IVA | Trunca IVA por línea fiscal y luego suma; nunca calcula IVA sobre base agrupada |
+| GENERAL | HALF_UP a la precisión configurada | HALF_UP del IVA por línea fiscal final y suma por alícuota |
+| HKA | HALF_UP a la precisión configurada | Agrupa las bases por alícuota, redondea el IVA del grupo con HALF_UP y reconcilia el IVA individual |
+| PNP | Truncada para subtotal. Conserva cantidad × precio sin cuantizar para IVA | Trunca IVA por línea fiscal y luego suma los importes individuales |
 
-GENERAL: cantidad 2 × precio 10.23 da base 20.46 e IVA de fila 3.2736 → **3.27**,
-no IVA unitario redondeado 1.64 × 2 = 3.28. Dos líneas distintas de 0.03 producen
-IVA 0.00 + 0.00 en GENERAL; HKA calcula `(0.03 + 0.03) × 16% → 0.01`.
-`summary()['bases']` sigue agrupado para todos los drivers: bases iguales pueden
-producir distintos `summary()['taxes']`. Los nombres de impuestos vienen de `cart.taxes`.
+**GENERAL** redondea la línea completa. Una cantidad de 2 a 10.23 da una base de 20.46 e IVA de 3.2736 → **3.27**. Multiplicar el IVA unitario redondeado por la cantidad daría 1.64 × 2 = 3.28. Dos líneas distintas de 0.03 producen 0.00 + 0.00 en GENERAL, mientras que HKA calcula `(0.03 + 0.03) × 16 % → 0.01`.
 
-PNP: dos líneas de 0.04 producen cada una `truncar(0.04 × 16%) = 0.00`; el IVA
-total es **0.00**, no el IVA agrupado 0.01. PNP no trunca la entrada antes de
-calcular IVA: cantidad 3 × precio 0.023 da base sin cuantizar 0.069 e IVA **0.01**,
-aunque la base presentada en subtotal es 0.06.
+**PNP** trunca el IVA de cada línea. Dos líneas de 0.04 producen cada una `truncar(0.04 × 16 %) = 0.00`, para un IVA total de **0.00**. Agrupar antes daría 0.01. Para 3 × 0.023, el IVA sobre la base sin cuantizar de 0.069 es **0.01**, mientras que la base del subtotal es 0.06. PNP nunca calcula el IVA sobre bases agrupadas.
 
-**`CartItem::tax` ahora representa el IVA de la fila original completa.** Aplica a
-`toArray()`, `toJson()` y `json_encode(Cart::content())`. `taxTotal` formatea ese
-mismo importe; `total` es base de fila cuantizada más IVA de fila. `price` sigue
-siendo unitario; `unitTax` y `priceTax = price + unitTax` son conceptos unitarios
-separados. No volver a multiplicar `item.tax` por cantidad.
+**HKA** reconcilia el IVA provisional de los productos por alícuota. La línea A (3 × 0.34) tiene base 1.02 e IVA provisional 0.16. La línea B (1 × 0.89) tiene IVA provisional 0.14. El IVA agrupado es `1.91 × 16 % → 0.31`, por lo que **A.tax = 0.17 y B.tax = 0.14**.
 
-HKA reconcilia los IVA provisionales con el IVA fiscal agrupado, separadamente
-por alícuota. Ejemplo: A, cantidad 3 × 0.34, tiene base 1.02 e IVA provisional
-0.16; B, cantidad 1 × 0.89, tiene IVA provisional 0.14. El IVA agrupado es
-`1.91 × 16% → 0.31`, por lo que **A.tax = 0.17 y B.tax = 0.14**.
-Se ordenan las filas por mayor IVA provisional, mayor base cuantizada y menor
-rowId lexicográfico. La diferencia positiva se suma a la primera; la negativa
-se resta en ese orden, sin bajar ninguna fila de cero. Se recalcula
-sobre productos originales, independientemente de los ajustes documentales.
+HKA ordena las líneas originales por IVA provisional descendente, base cuantizada descendente y `rowId` lexicográfico ascendente. La primera recibe toda la diferencia positiva. La diferencia negativa se resta en ese orden sin bajar ninguna línea de cero. La reconciliación es independiente de los ajustes del documento.
 
-`content()`, `get()`, `getById()` y `getByRowId()` conservan los objetos originales
-y proveen contexto fiscal derivado sin persistir impuestos sobrescritos. Un
-CartItem independiente o separado de la colección sólo tiene su IVA HKA provisional;
-consultarlo mediante Cart para reconciliarlo con la colección vigente.
+### IVA de línea y totales de factura
 
-En `summary()`, PRORATED y descuentos ya integran las bases finales de productos.
-PNP aplica esos ajustes asignados a la base sin cuantizar antes de truncar el IVA
-por fila. Cada ITEM es otra línea fiscal: GENERAL redondea su IVA, PNP lo trunca
-y HKA incorpora su base al cálculo agrupado. Los costos se registran con HALF_UP
-a la precisión configurada. Propina y legacy no generan IVA.
+**`CartItem::tax` es el IVA de toda la línea original.** Esto incluye `toArray()`, `toJson()` y `json_encode(Cart::content())`. `taxTotal` formatea el mismo importe. `total` suma el IVA de línea a la base cuantizada. `price` y `unitTax` son unitarios, al igual que `priceTax = price + unitTax`. No volver a multiplicar `item.tax` por cantidad.
 
-Money utiliza unidades menores enteras: 100 por unidad monetaria con precisión 2,
-1000 con precisión 3. Los campos históricos `cents` y `Money::cents()` conservan
-el nombre pero usan la escala configurada. `allocations` usa la misma escala.
-Snapshots v3 y metadatos de sesión guardan la precisión; los enteros legacy/v2 se
-interpretan con precisión 2 y se convierten: `cents = 123` histórico sigue siendo
-**1.23**, no 0.123. Reducir precisión redondea cada operación almacenada HALF_UP.
+`content()`, `get()`, `getById()` y `getByRowId()` conservan los objetos originales y aportan contexto fiscal sin guardar sobrescrituras del IVA. Un `CartItem` aislado solo tiene IVA HKA provisional. Consultarlo mediante `Cart` para reconciliarlo con la colección vigente.
 
-Consultar la [guía de ajustes y migración](docs/adjustments.es.md) para fórmulas,
-conversión de precisión y límites de reconciliación HKA. Para cambiar configuración, publicarla:
+Todos los drivers agrupan `summary()['bases']` por alícuota. Bases iguales pueden producir distintos `summary()['taxes']`. Los nombres provienen de `cart.taxes`. PNP aplica los costos PRORATED y descuentos asignados a la base sin cuantizar antes de truncar el IVA. Cada costo ITEM es otra línea fiscal. GENERAL redondea su IVA, PNP lo trunca y HKA incorpora su base al grupo. Los costos se registran con HALF_UP a la precisión configurada. La propina y los costos legacy quedan fuera del cálculo del IVA.
 
-```bash
-    php artisan vendor:publish --provider="JeleDev\Shoppingcart\ShoppingcartServiceProvider" --tag="config"
-```
+`Money` usa unidades menores enteras, con 100 por unidad monetaria a precisión 2 y 1000 a precisión 3. Los campos históricos `cents`, `Money::cents()` y `allocations` usan la escala configurada. Los metadatos de sesión y snapshots v3 guardan la precisión. Los enteros monetarios legacy y v2 usan precisión 2 antes de la conversión, de modo que `cents = 123` histórico representa **1.23**. A precisión 3 equivale a 1230 unidades menores. Leer 123 directamente a esa escala daría 0.123 por error. Al reducir la precisión se redondea cada operación almacenada con HALF_UP.
+
+Consultar la [guía de ajustes](docs/adjustments.es.md) para las fórmulas, la conversión de precisión y los límites de reconciliación HKA.
 
 ## Uso
 
-* [Cart::add()](#add)
-* [Cart::update()](#update)
-* [Cart::content()](#content)
-* [Cart::get()](#get)
-* [Cart::search()](#search)
-* [Cart::total()](#total)
-* [Cart::tax()](#tax)
-* [Cart::subtotal()](#subtotal)
-* [Cart::count()](#count)
-* [Cart::addCost()](#addCost)
-* [Cart::getCost()](#getCost)
-* [Cart::remove()](#remove)
-* [Cart::destroy()](#destroy)
+En una petición de Laravel con sesión activa, comenzar con un carrito vacío y la configuración predeterminada. Importar la fachada una vez para todos los ejemplos.
 
-Importar la clase para su uso.:
+```php
+use JeleDev\Shoppingcart\Facades\Cart;
 
-```
-    use Cart;
+$item = Cart::add('P001', 'Martillo', 2, 10.23, 0);
+$rowId = $item->rowId;
+$summary = Cart::summary();
+
+echo Cart::total(); // 23.73
 ```
 
-Puede operar el carrito de compras utilizando los siguientes m&eacute;todos:
+El subtotal es 20.46 y el IVA es 3.27. Cada sección comienza un ejemplo nuevo. Usar `$item->rowId` del resultado de `add()` para buscar una línea. Los ejemplos con códigos de producto suponen una sola línea coincidente.
+
+## Personalización
+
+Implementar `JeleDev\Shoppingcart\Contracts\Buyable` para proporcionar identificador, descripción y precio. El trait opcional `JeleDev\Shoppingcart\CanBeBought` lee propiedades declaradas para la descripción y el precio. Los atributos dinámicos de Eloquent requieren una implementación explícita. Al crear la línea se pasan opciones como arreglo y se usa la alícuota predeterminada. Al actualizar se pasa `CartItemOptions` y se conserva la alícuota actual. Para aportar una clave estable de almacenamiento, implementar `JeleDev\Shoppingcart\Contracts\InstanceIdentifier::getInstanceIdentifier()`.
+
+## API
+
+- [Cart::add()](#add)
+- [Cart::update()](#update)
+- [Cart::content()](#content)
+- [Cart::get()](#get)
+- [Cart::search()](#search)
+- [Cart::total()](#total)
+- [Cart::tax()](#tax)
+- [Cart::subtotal()](#subtotal)
+- [Cart::count()](#count)
+- [Cart::addCost()](#addcost)
+- [Cart::getCost()](#getcost)
+- [Cart::summary()](#summary)
+- [Cart::remove()](#remove)
+- [Cart::destroy()](#destroy)
 
 ### add
 
-Usar `Cart::add()` para incorporar una línea comercial al carrito. Devuelve el
-`CartItem` resultante. Los argumentos son código/id, nombre, cantidad, precio
-unitario sin IVA, alícuota y opciones. Si se omite la alícuota se usa
-`cart.default_aliquot`; una alícuota explícita debe existir en `cart.taxes`
-(claves predeterminadas: 0, 1, 2 y 3).
+`Cart::add()` devuelve un `CartItem`. Recibe el código o ID del producto, nombre, cantidad positiva, precio unitario sin IVA, alícuota y opciones. Si se omite la alícuota, se usa `cart.default_aliquot`. Una alícuota explícita debe existir en `cart.taxes` (claves 0, 1, 2 y 3).
 
-**Identidad de línea = código/id del producto + options + alícuota.**
-`name`, `price` y `qty` no forman parte de la identidad. Cualquier opción participa,
-incluidas `image`, `color`, `size`, `presentation` y `variant`; no son simples
-metadatos visuales.
+**Identidad de línea = código o ID del producto + opciones + alícuota.** Participan todas las opciones, incluidas `image`, `color`, `size`, `presentation` y `variant`. Los campos `name`, `price` y `qty` no afectan la identidad.
 
 ```php
 Cart::add('P001', 'Martillo', 1, 10.00, 0, ['image' => '/img/martillo.jpg']);
 $item = Cart::add('P001', 'Martillo', 2, 10.00, 0, ['image' => '/img/martillo.jpg']);
-// Una línea P001: qty = 3, options.image = /img/martillo.jpg
+// Una línea P001 con qty = 3 y options.image = /img/martillo.jpg
 ```
 
-Repetir `add()` con la misma identidad completa reutiliza la línea y suma cantidad.
-Otras opciones o alícuotas generan identidades diferentes:
+Repetir `add()` con la misma identidad acumula la cantidad. Cambiar una opción o la alícuota crea otra línea, como en esta llamada sin imagen.
 
 ```php
 Cart::add('P001', 'Martillo', 1, 10.00, 0, []);
 // Línea distinta de P001 con ['image' => '/img/martillo.jpg'].
 ```
 
-**Consideración:** cambiar precio o nombre no crea otra identidad. Con el mismo
-código, opciones y alícuota, `add()` acumula cantidad y reemplaza los demás atributos
-por los recibidos en la nueva incorporación, incluidos precio y nombre. Para
-editar una línea existente, utilizar `update()`.
+Cuando la identidad coincide, `add()` aplica el último nombre, precio y demás atributos a la cantidad acumulada. Para editar la línea existente, usar `update()`.
 
-La variante con array exige `id`, `name`, `qty` y `price`; `aliquot` y `options`
-son opcionales:
+La variante con arreglo requiere `id`, `name`, `qty` y `price`. Las claves `aliquot` y `options` son opcionales.
 
 ```php
 Cart::add(['id' => 'P002', 'name' => 'Alicate', 'qty' => 1, 'price' => 12.00]);
@@ -248,26 +199,23 @@ Cart::add(['id' => 'P002', 'name' => 'Alicate', 'qty' => 1, 'price' => 12.00]);
 
 ### update
 
-Usar `Cart::update()` para modificar una línea existente: cantidad desde los botones
-`+` / `−`, nombre, precio, alícuota, opciones o atributos proporcionados por un `Buyable`.
-Acepta `rowId` o un código de producto que identifique una única línea.
+`Cart::update()` acepta un `rowId` o un código que identifique una sola línea. Permite cambiar cantidad, nombre, precio, alícuota, opciones o atributos aportados por un `Buyable`.
 
-Para el botón + del carrito, enviar la nueva cantidad:
+Para los botones `+` y `−`, pasar la cantidad deseada. Para aumentarla en una unidad, elegir una de estas alternativas.
 
 ```php
 $item = Cart::get($rowId);
 Cart::update($rowId, $item->qty + 1);
+```
 
-// Alternativa cuando P001 identifica una única línea:
+Cuando P001 identifica una sola línea, también se puede usar el código.
+
+```php
 $item = Cart::get('P001');
 Cart::update('P001', $item->qty + 1);
 ```
 
-No es necesario volver a llamar `add()` ni reenviar nombre, precio, alícuota,
-opciones o imagen. `update()` parte de la línea existente y conserva los atributos
-omitidos.
-
-Ejemplo independiente con imagen:
+`update()` conserva los valores omitidos. Tras crear la línea se puede cambiar la cantidad sin volver a llamar a `add()` ni reenviar nombre, precio, alícuota, opciones o imagen.
 
 ```php
 $item = Cart::add(
@@ -281,42 +229,32 @@ $item = Cart::add(
 
 // Posteriormente, desde el carrito:
 Cart::update($item->rowId, 2);
-// Sólo cambia qty; conserva id, name, price, aliquot y options.image.
+// Solo cambia qty. La línea conserva id, name, price, aliquot y options.image.
 ```
 
-Esto conserva la imagen y la identidad. Volver a ejecutar
-`Cart::add('P001', 'Martillo', 1, 10.00, 0, [])` usaría otra identidad:
-`[]` no equivale a `['image' => '/img/martillo.jpg']`.
+Llamar a `Cart::add('P001', 'Martillo', 1, 10.00, 0, [])` crearía otra línea porque `[]` difiere de `['image' => '/img/martillo.jpg']`.
 
-Para otros cambios se admite un array parcial o un objeto que implemente `Buyable`:
+Para otros cambios se admite un arreglo parcial o un `$product` que implemente `Buyable`.
 
 ```php
 $item = Cart::update($rowId, ['name' => 'Nuevo nombre', 'price' => 11.00]);
 $item = Cart::update($item->rowId, $product); // $product implementa Buyable
 ```
 
-Cambiar opciones o alícuota puede cambiar el `rowId`; conservar el identificador
-del objeto devuelto. Si la nueva identidad coincide con otra línea, se fusionan
-las cantidades. Una cantidad cero o negativa elimina la línea.
+Cambiar las opciones o la alícuota puede cambiar el `rowId`. Conservar el identificador del objeto devuelto. Si ya existe la identidad de destino, las cantidades se suman. Una cantidad de cero o menos elimina la línea.
 
 ### content
 
-Para recuperar el contenido del carrito, utilizar&aacute; el m&eacute;todo `content()`. Este m&eacute;todo devolver&aacute; una colecci&oacute;n de CartItems que puede iterar y mostrar el contenido a sus clientes.
+`content()` devuelve una colección de Laravel con los objetos `CartItem` de la instancia activa. Encadenar `instance()` para cambiar de carrito antes de leer la colección.
 
 ```php
-    Cart::content();
-```
-
-Este m&eacute;todo devolver&aacute; el contenido de la instancia del carrito actual, si desea el contenido de otra instancia, encadene las llamadas.
-
-```php
-    Cart::instance('wishlist')->content();
+Cart::content();
+Cart::instance('wishlist')->content();
 ```
 
 ### get
 
-`get()`, `update()` y `remove()` aceptan `rowId` o código/id del producto. El código
-es válido únicamente cuando identifica una sola línea:
+`get()`, `update()` y `remove()` aceptan un `rowId` o un código de producto que identifique una sola línea.
 
 ```php
 Cart::get('P001');
@@ -324,12 +262,7 @@ Cart::update('P001', 2);
 Cart::remove('P001');
 ```
 
-Si P001 tiene variantes roja y azul, u otras combinaciones de opciones/alícuota,
-`Cart::get('P001')` lanza `AmbiguousItemException`; lo mismo ocurre con `update()`
-y `remove()` usando ese código. Se debe indicar el `rowId` de la línea deseada.
-
-`rowId` identifica inequívocamente una línea del carrito. Conservarlo desde el
-`CartItem` devuelto o desde `content()`; la aplicación no debe calcularlo ni predecirlo.
+Si P001 tiene variantes roja y azul o varias combinaciones de opciones y alícuotas, los tres métodos lanzan `AmbiguousItemException` al recibir ese código. Usar el `rowId` específico obtenido del `CartItem` o de `content()`. La aplicación nunca debe calcularlo ni predecirlo.
 
 ```php
 $item = Cart::get($rowId);
@@ -341,176 +274,154 @@ detalla las búsquedas explícitas `getByRowId()` y `getById()`.
 
 ### search
 
-Para buscar un art&iacute;culo en el carrito, puede utilizar el m&eacute;todo `search()`.
-
-Si, por ejemplo, desea buscar todos los elementos con el nombre "tubo", puede utilizar el siguiente c&oacute;digo:
+`search()` filtra la colección mediante una función. Este ejemplo busca todos los productos llamados `tubo`.
 
 ```php
-    $cart->search(function ($cartItem, $rowId) {
-        return $cartItem->name === 'tubo';
-    });
+$matches = Cart::search(function ($cartItem, $rowId) {
+    return $cartItem->name === 'tubo';
+});
 ```
 
 ### total
 
-El m&eacute;todo `total()` se puede utilizar para obtener el total calculado de todos los art&iacute;culos del carrito, teniendo en cuenta el precio, la cantidad y el controlador configurado. Tambi&eacute;n incluye cualquier coste adicional.
+`total()` devuelve el importe formateado a pagar, incluidos IVA, costos, descuentos y propina. `totalCost()` y `totalDiscount()` ya están incluidos. El formato numérico se configura en `cart.format`.
 
 ```php
-    Cart::total();
+Cart::total();
 ```
 
-Puede configurar el formato de n&uacute;mero predeterminado en el archivo de configuraci&oacute;n.
-
-**Si no est&aacute;s usando Fachada, pero usas la inyecci&oacute;n de dependencia en tu (por ejemplo) Controlador, tambi&eacute;n puedes simplemente obtener la propiedad total `$cart->total`**
+Al inyectar `JeleDev\Shoppingcart\Cart $cart`, las propiedades `$cart->total`, `$cart->tax` y `$cart->subtotal` también exponen los resultados de los métodos correspondientes.
 
 ### tax
 
-`tax()` devuelve el IVA de las bases finales de productos y costos ITEM según el
-driver, incluidos prorrateos y descuentos. Excluye propina y costos legacy.
+`tax()` devuelve el IVA por alícuota sobre las bases finales de productos y costos ITEM, incluidos prorrateos y descuentos. Excluye la propina y los costos legacy.
 
 ```php
-    Cart::tax();
+Cart::tax();
 ```
 
-A continuaci&oacute;n se muestra un ejemplo de una respuesta con el controlador HKA:
+Ejemplo de salida JSON con HKA, la alícuota 1 renombrada a `CUSTOM NAME` y una única base LUXURY de 6.48 al 31 %.
 
-```
-    {
-        "GENERAL": {
-            "IVA": 16,
-            "value": 0
-        },
-        "CUSTOM NAME": {
-            "IVA": 0,
-            "value": 0
-        },
-        "REDUCED": {
-            "IVA": 8,
-            "value": 0
-        },
-        "LUXURY": {
-            "IVA": 31,
-            "value": 2.01
-        }
+```json
+{
+    "GENERAL": {
+        "IVA": 16,
+        "value": 0
+    },
+    "CUSTOM NAME": {
+        "IVA": 0,
+        "value": 0
+    },
+    "REDUCED": {
+        "IVA": 8,
+        "value": 0
+    },
+    "LUXURY": {
+        "IVA": 31,
+        "value": 2.01
     }
+}
 ```
 
-Los importes de IVA son numéricos; `cart.format.decimals` controla su precisión. Los separadores sólo afectan la presentación.
-
-**Si no est&aacute;s usando Facade, pero usas la inyecci&oacute;n de dependencia en tu (por ejemplo) Controller, tambi&eacute;n puedes simplemente obtener la propiedad de impuesto `$cart->tax`**
+Los importes de IVA son numéricos. `cart.format.decimals` determina la precisión. Los separadores solo afectan la presentación.
 
 ### subtotal
 
-`subtotal()` devuelve la base final formateada de productos y costos ITEM, después
-de prorrateos y descuentos. Excluye IVA, propina y costos legacy.
+`subtotal()` formatea las bases finales de productos y costos ITEM después de prorrateos y descuentos. Excluye IVA, propina y costos legacy.
 
 ```php
-    Cart::subtotal();
+Cart::subtotal();
 ```
-
-Puede configurar el formato de n&uacute;mero predeterminado en el archivo de configuraci&oacute;n.
-
-**Si no est&aacute;s usando Facade, pero usas la inyecci&oacute;n de dependencia en tu (por ejemplo) Controller, tambi&eacute;n puedes simplemente obtener la propiedad de impuesto `$cart->subtotal`**
 
 ### count
 
-Si desea saber cu&aacute;ntos art&iacute;culos hay en su carrito, puede utilizar el m&eacute;todo `count()`. Este m&eacute;todo devolver&aacute; la cantidad total de art&iacute;culos en el carrito. Entonces, si agregaste 2 tubos y 1 televisor, te devolver&aacute; 3 art&iacute;culos.
+`count()` suma las cantidades. Dos tubos y un televisor cuentan como tres unidades.
 
 ```php
-    Cart::count();
+Cart::count();
 ```
 
 ### addCost
 
-Si desea agregar costos adicionales al carrito, puede utilizar el m&eacute;todo `addCost()`. El m&eacute;todo acepta un nombre de costo y el precio del costo. Esto se puede utilizar, por ejemplo, para costos de envío o de transacci&oacute;n.
+Los costos persisten por instancia, incluso mediante `store()` y `restore()`. La llamada de dos argumentos añade un recargo legacy sin IVA, por ejemplo una comisión de transacción. Usar `prorated` para repartir un flete o `item` y una alícuota para una línea fiscal independiente. El nombre reservado `tip` no admite modalidad ni alícuota.
 
 ```php
-    Cart::addCost($name, $price)
+$name = 'transaction';
+$price = 2.50;
+Cart::addCost($name, $price);
+Cart::addCost('freight', 10, 'prorated');
+Cart::addCost('installation', 20, 'item', 0);
+Cart::addCost('tip', 5);
 ```
-
-Los costos persisten por instancia, también con store/restore. La llamada de dos argumentos conserva el recargo legado sin IVA. Use `addCost('freight', 10, 'prorated')` o `addCost('installation', 20, 'item', 0)` para indicar su tratamiento. `getCost()` sigue formateado; `costDetails()` devuelve las operaciones estructuradas.
 
 ### getCost
 
-Obtenga un costo adicional que agreg&oacute; mediante `addCost()`. Acepta el nombre del costo. Devuelve el precio formateado del costo.
+Después de `addCost()`, `getCost()` devuelve la suma formateada por nombre o cero formateado si no hay coincidencias. `costDetails()` devuelve las operaciones estructuradas correspondientes.
 
 ```php
-    Cart::getCost($name)
+$name = 'transaction';
+Cart::getCost($name);
+Cart::costDetails($name);
 ```
+
+### summary
+
+`summary()` devuelve el desglose final de la factura. Las bases de los productos ya incluyen prorrateos y descuentos. Cada costo PRORATED se reparte sobre las bases originales positivas de los productos. Se aplican primero los descuentos de línea y luego los de documento, en orden de registro dentro de cada grupo. Cada descuento se limita a la base elegible restante. El reparto usa el método del mayor resto y desempata por orden lexicográfico ascendente de `rowId`. Los costos ITEM se incorporan después de los descuentos y antes del IVA.
+
+```php
+$item = Cart::add('P003', 'Kit', 1, 100, 0);
+Cart::addDiscountToItem($item->rowId, 'percentage', 10, 'Promo');
+Cart::addDiscount('fixed', '5.00', 'Coupon');
+Cart::addObservation('Order 42');
+$summary = Cart::summary();
+$notes = Cart::observations();
+```
+
+Con el carrito vacío y la configuración predeterminada, la base pasa de 100 a 90 y luego a 85. El IVA es 13.60 y el total es 98.60. `observations()` combina notas manuales con registros automáticos de propina y descuentos.
 
 ### remove
 
-Eliminar una línea mediante su `rowId` o un código que identifique una única línea:
+Eliminar una línea y sus descuentos por `rowId`. También se puede usar un código de producto único. Un código ambiguo provoca `AmbiguousItemException`.
 
 ```php
 Cart::remove($rowId);
-// Alternativa para un código único:
+```
+
+Llamada equivalente con un código de producto único.
+
+```php
 Cart::remove('P001');
 ```
 
-Un código ambiguo lanza `AmbiguousItemException`; utilizar `rowId` para las variantes.
-
 ### destroy
 
-Si desea eliminar completamente el contenido de un carrito, puede llamar al m&eacute;todo `destroy()` en el carrito. Esto eliminar&aacute; todos los CartItems del carrito para la instancia de carrito actual.
+`destroy()` elimina productos y metadatos de ajustes de la instancia activa. Las demás instancias y los snapshots almacenados se conservan.
 
 ```php
 Cart::destroy();
 ```
 
-## Instancias
+### Instancias
 
-Se admiten varias instancias del carrito. As&iacute; es como funciona:
-
-Puede configurar la instancia actual del carrito llamando:
+`instance()` selecciona el carrito activo hasta el siguiente cambio en el mismo objeto. La instancia predeterminada es `shopping_cart`, por lo que `Cart::content()` equivale inicialmente a `Cart::instance('shopping_cart')->content()`.
 
 ```php
-    Cart::instance('Instance name');
+Cart::instance('Instance name');
+Cart::instance('shopping')->add('code', 'Product 1', 1, 9.99);
+Cart::content();
+
+Cart::instance('wishlist')->add('code', 'Product 2', 1, 19.95, 1, ['image' => '/img/product.jpg']);
+Cart::content();
+
+Cart::instance('shopping')->content();
+Cart::instance('wishlist')->count();
 ```
 
-A partir de este momento, la instancia activa del carrito ser&aacute; `Instance name`, por lo que cuando agregas, eliminas u obtienes el contenido del carrito, est&aacute;s trabajando con la instancia `Instance name` del carrito.
+### Base de datos
 
-Si desea cambiar de instancia, simplemente llame a Cart::instance('Instance name') nuevamente y estar&aacute; trabajando con la Nueva instancia nuevamente.
+> **La persistencia en base de datos es opcional.** El carrito activo, los ajustes y las observaciones funcionan mediante la sesión de Laravel.
 
-Entonces un pequeño ejemplo:
-
-```php
-    Cart::instance('shopping')->add('code', 'Product 1', 1, 9.99);
-
-    // Obtener el contenido del carrito de 'shopping'
-    Cart::content();
-
-    Cart::instance('wishlist')->add('code', 'Product 2', 1, 19.95, 1, ['image' => 'url image']);
-
-    // Obtener el contenido del carrito 'wishlist'
-    Cart::content();
-
-    // Si deseas volver a obtener el contenido del carrito de 'shopping'
-    Cart::instance('shopping')->content();
-
-    // Y otra vez el recuento del carrito 'wishlist'
-    Cart::instance('wishlist')->count();
-```
-
-**NOTA. Tenga en cuenta que el carrito permanece en la &uacute;ltima instancia establecida mientras no establezca una diferente durante la ejecuci&oacute;n del script.**
-
-**NOTA.2 La instancia de carrito predeterminada se llama `shopping_cart`, por lo que cuando no est&aacute;s usando instancias, `Cart::content();` es lo mismo que `Cart::instance('shopping_cart')->content()`.**
-
-## Base de datos
-
-> **La persistencia en base de datos es opcional.**
->
-> El carrito activo y los metadatos de sus ajustes se almacenan en la sesión de Laravel.
-> No necesita la tabla `shopping_cart` para utilizar la API normal del carrito,
-> incluidos productos, costos, descuentos, observaciones y `summary()`.
->
-> La tabla `shopping_cart` sólo es necesaria al utilizar operaciones de carritos
-> persistidos como `store()`, `restore()` o `merge()`.
-
-* [Configuración](#configuración-de-base-de-datos)
-* [Guardar el carrito](#guardar-el-carrito)
-* [Restaurar el carrito](#restaurar-el-carrito)
-* [Fusionar un carrito almacenado](#fusionar-un-carrito-almacenado)
+[Configuración de base de datos](#configuración-de-base-de-datos) · [Guardar el carrito](#guardar-el-carrito) · [Restaurar el carrito](#restaurar-el-carrito) · [Fusionar un carrito almacenado](#fusionar-un-carrito-almacenado)
 
 | Función | Sesión de Laravel | Tabla `shopping_cart` |
 | --- | --- | --- |
@@ -523,168 +434,142 @@ Entonces un pequeño ejemplo:
 | `restore()` | Sí | Requerida |
 | `merge()` de carrito persistido | Sí | Requerida |
 
-### Configuración de base de datos
+#### Configuración de base de datos
 
-De forma predeterminada, el paquete utiliza la conexión de base de datos configurada
-mediante `DB_CONNECTION`, con `mysql` como valor alternativo, y la tabla `shopping_cart`
-para la persistencia opcional del carrito.
-
-Si desea cambiar estas opciones, deber&aacute; publicar el archivo de configuraci&oacute;n.
+La conexión predeterminada proviene de `DB_CONNECTION` y usa `mysql` como alternativa. Publicar la configuración para personalizar `cart.database.connection` o `cart.database.table` en `config/cart.php`.
 
 ```bash
-    php artisan vendor:publish --provider="JeleDev\Shoppingcart\ShoppingcartServiceProvider" --tag="config"
+php artisan vendor:publish --provider="JeleDev\Shoppingcart\ShoppingcartServiceProvider" --tag="config"
 ```
 
-Esto le dar&aacute; un archivo de configuraci&oacute;n `cart.php` en el que podr&aacute; realizar los cambios.
-
-Si desea utilizar persistencia en base de datos mediante `store()`, `restore()` o
-`merge()`, el paquete incluye una migración lista para usar:
+Solo para carritos persistidos, publicar la migración en `database/migrations`. Crea `shopping_cart` en la conexión predeterminada. Si se personalizó el nombre de la tabla o la conexión, revisarlos antes de migrar.
 
 ```bash
-    php artisan vendor:publish --provider="JeleDev\Shoppingcart\ShoppingcartServiceProvider" --tag="migrations"
+php artisan vendor:publish --provider="JeleDev\Shoppingcart\ShoppingcartServiceProvider" --tag="migrations"
 ```
-
-Esto publica la migración de la tabla `shopping_cart` en el directorio
-`database/migrations`.
-
-Ejecute la migración únicamente cuando quiera habilitar esta función opcional de persistencia:
 
 ```bash
 php artisan migrate
 ```
 
-Si sólo utiliza el carrito mediante el almacenamiento de sesión configurado por Laravel,
-no necesita publicar ni ejecutar la migración de `shopping_cart`.
+#### Guardar el carrito
 
-### Guardar el carrito
-
-Para almacenar una instancia del carrito en la base de datos, llame al método
-`store($identifier)`, donde `$identifier` es una clave que identifica el carrito,
-por ejemplo el id o username del usuario.
+`store($identifier)` guarda productos, metadatos y precisión en un snapshot v3. Usar una clave estable, como el ID o nombre de usuario. La combinación de identificador e instancia debe ser única. Estas llamadas guardan la instancia predeterminada y una instancia con nombre.
 
 ```php
+Cart::instance('shopping_cart');
 Cart::store('username');
-```
-
-Para almacenar una instancia llamada 'custom name':
-
-```php
 Cart::instance('custom name')->store('code');
 ```
 
-### Restaurar el carrito
+#### Restaurar el carrito
 
-Para recuperar un carrito almacenado en la base de datos y restaurarlo, llame a
-`restore($identifier)`, donde `$identifier` es la clave especificada al utilizar
-`store()`.
+`restore($identifier)` busca el registro de la instancia activa, superpone productos por `rowId`, añade los metadatos y elimina el registro almacenado al finalizar. Si falta, el carrito queda intacto. Se admiten colecciones legacy y snapshots v2 válidos. Las versiones antiguas no pueden leer snapshots v3.
 
 ```php
+Cart::instance('shopping_cart');
 Cart::restore('username');
-```
-
-Para restaurar una instancia llamada 'custom name':
-
-```php
 Cart::instance('custom name')->restore('code');
 ```
 
-### Fusionar un carrito almacenado
+#### Fusionar un carrito almacenado
 
-Use `merge($identifier)` para fusionar un carrito almacenado previamente con el
-carrito actualmente activo.
+Usar `merge()` sobre un snapshot existente para conservarlo al incorporarlo. La instancia activa es el destino. El tercer argumento selecciona el origen almacenado (por defecto `shopping_cart`). Pasar `false` como segundo argumento para omitir los eventos de adición por producto.
 
 ```php
+Cart::instance('shopping_cart');
 Cart::merge('username');
+Cart::instance('custom name')->merge('code', true, 'custom name');
 ```
 
-Para fusionar un carrito almacenado con una instancia de carrito específica:
+`merge()` devuelve `false` si falta el snapshot. Si existe, suma cantidades de identidades coincidentes, reasigna descuentos de línea, añade metadatos y devuelve `true`. Repetir la operación vuelve a sumar cantidades y ajustes. Tanto `restore()` como `merge()` validan los datos entrantes y activos antes de aplicar cambios.
+
+### Colecciones
+
+La colección de Laravel que devuelve `content()` admite todos los métodos de colección. Se pueden contar líneas distintas o agrupar variantes por ID de producto.
 
 ```php
-Cart::instance('custom name')->merge('code');
+Cart::content()->count();
+Cart::content()->groupBy('id');
 ```
 
-El carrito almacenado se lee desde la tabla opcional de persistencia `shopping_cart`
-y se fusiona con el carrito activo de la sesión de Laravel.
+### Modelos
 
-A diferencia de `restore()`, `merge()` mantiene disponible el carrito almacenado
-para utilizarlo posteriormente.
-
-## Colecciones
-
-En m&uacute;ltiples casos, el carrito le devolver&aacute; una colecci&oacute;n. Esta es solo una colecci&oacute;n simple de Laravel, por lo que todos los m&eacute;todos que puede invocar en una colecci&oacute;n Laravel tambi&eacute;n est&aacute;n disponibles en el resultado.
-
-Como ejemplo, puede obtener r&aacute;pidamente la cantidad de productos &uacute;nicos en un carrito:
+Al pasar un modelo `Buyable` a `add()`, se asocia automáticamente. Para asociarlo manualmente, elegir una de las siguientes alternativas. El ejemplo supone que existe un modelo `App\Models\Product` con un registro cuya clave es `code`. La propiedad `model` invoca `find()` con el ID del producto.
 
 ```php
-    Cart::content()->count();
-```
+use App\Models\Product;
 
-O puedes agrupar el contenido por el id de los productos:
+$cartItem = Cart::add('code', 'Product name', 1, 9.99);
+Cart::associate($cartItem->rowId, Product::class);
 
-```php
-    Cart::content()->groupBy('id');
-```
+// Alternativas
+// $cartItem->associate(Product::class);
+// Cart::add('code', 'Product name', 1, 9.99)->associate(Product::class);
 
-## Modelos
-
-Debido a que puede ser muy conveniente poder acceder directamente a un modelo desde un CartItem, es posible asociar un modelo con los art&iacute;culos del carrito. Digamos que tiene un modelo de "Product" en su aplicaci&oacute;n. Con el m&eacute;todo `associate()`, puede decirle al carrito que un art&iacute;culo en el carrito est&aacute; asociado al modelo `Product`.
-
-¡De esa manera podr&aacute;s acceder a tu modelo directamente desde `CartItem`!
-
-Se puede acceder al modelo a trav&eacute;s de la propiedad "model" en CartItem.
-
-**Si su modelo implementa la interfaz "Buyable" y utilizó su modelo para agregar el art&iacute;culo al carrito, se asociar&aacute; autom&aacute;ticamente.**
-
-Aqu&iacute; hay un ejemplo:
-
-```php
-    // Primero agregaremos el artículo al carrito.
-    $cartItem = Cart::add('code', 'Product name', 1, 9.99);
-
-    // A continuación asociamos un modelo con el artículo.
-    Cart::associate($cartItem->rowId, 'Product');
-
-    // O incluso más fácil, ¡llame al método asociado en CartItem!
-    $cartItem->associate('Product');
-
-    // Incluso puedes convertirlo en una sola línea.
-    Cart::add('code', 'Product name', 1, 9.99)->associate('Product');
-
-    // Ahora, al iterar sobre el contenido del carrito, podrás acceder al modelo.
-    foreach(Cart::content() as $row) {
-        echo 'Tienes ' . $row->qty . ' items de ' . $row->model->name . ' con la descripción: "' . $row->model->description . '" en el carrito.';
+foreach (Cart::content() as $row) {
+    $product = $row->model;
+    if ($product !== null) {
+        echo e($row->qty . ' × ' . $product->name . ' — ' . $product->description);
     }
+}
 ```
 
-## Excepciones
+### Excepciones
 
-El paquete generar&aacute; excepciones si algo sale mal. Esto hace que sea m&aacute;s f&aacute;cil depurar su c&oacute;digo cuando usa el paquete o manejar errores seg&uacute;n el tipo de excepciones. Se pueden producir las siguientes excepciones:
+| Excepción | Causa |
+| --- | --- |
+| `CartAlreadyStoredException` | `store()` encuentra el mismo identificador e instancia. |
+| `InvalidRowIDException` | La línea solicitada no existe en el carrito activo. |
+| `UnknownModelException` | `Cart::associate()` recibe un nombre de clase inexistente. |
+| `AmbiguousItemException` | Varias líneas comparten código de producto. Usar `rowId`. |
+| `InvalidArgumentException` | Entrada, alícuota, precisión o datos del snapshot inválidos. |
+| `DomainException` | Base negativa o reparto de un importe positivo sin base positiva. |
 
-| Excepci&oacute;n             | Raz&oacute;n                                                                                   |
-| ---------------------------- | ---------------------------------------------------------------------------------------------- |
-| *CartAlreadyStoredException* | Al intentar almacenar un carrito que ya estaba almacenado usando el identificador especificado |
-| *InvalidRowIDException*      | Cuando el rowId que se pas&oacute; no existe en la instancia del carrito actual                |
-| *UnknownModelException*      | Cuando intentas asociar un modelo que no existe a un CartItem                                  |
-| *AmbiguousItemException*     | Cuando un código de producto coincide con varias líneas del carrito; se debe utilizar el `rowId` específico |
+### Eventos
 
-## Eventos
+| Evento | Momento | Parámetro |
+| --- | --- | --- |
+| `cart.adding` | Antes de insertar mediante `addCartItem()` | `CartItem` entrante |
+| `cart.added` | Al agregar la línea | `CartItem` agregado |
+| `cart.updated` | Al actualizar la línea | `CartItem` actualizado |
+| `cart.removed` | Al eliminar la línea | `CartItem` eliminado |
+| `cart.stored` | Al guardar el snapshot | — |
+| `cart.restored` | Al restaurar el snapshot en sesión | — |
+| `cart.merged` | Al fusionar el carrito almacenado con la instancia activa | — |
 
-El carrito tambi&eacute;n tiene eventos integrados. Hay siete eventos disponibles para que los escuches:
+## Arquitectura
 
-| Evento        | Disparador                                                   | Par&aacute;metro                    |
-| ------------- | ------------------------------------------------------------ | ----------------------------------- |
-| cart.added    | Cuando se agreg&oacute; un art&iacute;culo al carrito.       | El `CartItem` que se agreg&oacute;. |
-| cart.updated  | Cuando se actualiz&oacute; un art&iacute;culo en el carrito. | El `CartItem` que se actualizo.     |
-| cart.removed  | Cuando se elimina un art&iacute;culo del carrito.            | El `CartItem` que se removio.       |
-| cart.stored   | Cuando se almacen&oacute; el contenido de un carrito.        | -                                   |
-| cart.restored | Cuando se restaur&oacute; el contenido de un carrito.        | -                                   |
-| cart.adding   | Antes de agregar un `CartItem` mediante `addCartItem()`. | El `CartItem` que se agregará. |
-| cart.merged   | Cuando un carrito persistido se fusiona con el carrito activo. | - |
+`ShoppingcartServiceProvider` vincula `cart` con `Cart` en el contenedor de Laravel. La fachada resuelve este vínculo. `Cart` coordina sesiones, eventos y persistencia. `CartItem` y `CartItemOptions` representan productos y opciones. `CartAdjustments` prepara la liquidación con `Money` para las unidades monetarias y `FiscalCalculator` para el IVA.
+
+## Pruebas
+
+En una copia limpia del repositorio, instalar las dependencias de desarrollo con una versión de PHP de la matriz activa y `pdo_sqlite` habilitado. PHPUnit `^10.5` usa `phpunit.xml` y SQLite en memoria para las pruebas de persistencia.
+
+```bash
+composer install
+composer test
+```
+
+Consultar las [ejecuciones principales](https://github.com/ahinest-labs/laravelShoppingCart/actions/workflows/tests.yml) y las [ejecuciones legacy](https://github.com/ahinest-labs/laravelShoppingCart/actions/workflows/tests-legacy.yml) por separado.
+
+## Seguridad
+
+Autorizar en la aplicación el acceso a cada carrito guardado. Conservar los snapshots serializados en almacenamiento de confianza y evitar datos serializados enviados por clientes. Comunicar problemas de seguridad en privado al [mantenedor](mailto:devvillegas@proton.me).
 
 ## Contribuir
 
-¡Contribuir es f&aacute;cil! Simplemente bifurque el repositorio, realice los cambios y luego env&iacute;e una solicitud de extracci&oacute;n en GitHub. Si su RP languidece en la cola y parece que no sucede nada, env&iacute;e a EVillegas un [email](mailto:devvillegas@proton.me).
+Crear un fork del repositorio y enviar los cambios mediante un pull request en GitHub. Para hacer seguimiento, [escribir a EVillegas](mailto:devvillegas@proton.me).
 
-## Donaciones
-#### Por paypal: para devvillegas@proton.me
-#### Por Binance pay: 359233003
+### Donaciones
+
+- PayPal · `devvillegas@proton.me`
+- Binance Pay · `359233003`
+
+## Historial de cambios
+
+[Historial de versiones](CHANGELOG.es.md)
+
+## Licencia
+
+[MIT](LICENSE)
