@@ -19,6 +19,7 @@ Laravel Shopping Cart stores products and adjustments in the Laravel session. It
 
 ## Features
 
+- Calculate [unit prices and VAT without a cart](#unit-prices-without-a-cart) for catalogs and APIs.
 - Manage quantities, product variants and multiple independent carts. Look up a line by `rowId` or a unique product code.
 - Apply ITEM and PRORATED costs, tips, line and document discounts, and structured observations.
 - Calculate VAT with GENERAL, HKA or PNP at a precision of 0 to 4 decimals. Use `content()` for original products and `summary()` for adjusted invoice bases.
@@ -30,7 +31,7 @@ See the [adjustments and migration guide](docs/adjustments.md) for the full API,
 
 ## Requirements and compatibility
 
-The package requires PHP `^8.1` and `illuminate/collections`, `illuminate/support`, `illuminate/session` and `illuminate/events`. Enable sessions in the application. The minimum PHP version depends on the Laravel release.
+The package requires PHP `^8.1` and `illuminate/collections`, `illuminate/support`, `illuminate/session` and `illuminate/events`. Cart operations require a session. `PriceCalculator` only needs the package configuration. The minimum PHP version depends on the Laravel release.
 
 | Laravel / Illuminate | Minimum PHP | PHP verified locally with PHPUnit |
 | --- | --- | --- |
@@ -59,6 +60,12 @@ Alternatively, add the following requirement to `composer.json` and resolve it w
         "ahinest/laravelshoppingcart": "^3.1"
     }
 }
+```
+
+If your application uses `PriceCalculator`, require version 3.2.0 or later in the 3.x series.
+
+```bash
+composer require ahinest/laravelshoppingcart:^3.2
 ```
 
 Laravel discovers `JeleDev\Shoppingcart\ShoppingcartServiceProvider` and the `Cart` alias automatically. If discovery is disabled, register the provider manually and import the facade as shown under [Usage](#usage).
@@ -139,7 +146,7 @@ See the [adjustments guide](docs/adjustments.md) for formulas, precision convers
 
 ## Usage
 
-In a Laravel request with an active session, start with an empty cart and the default configuration. Import the facade once for all examples.
+In a Laravel request with an active session, start with an empty cart and the default configuration. Import the facade once for the cart examples.
 
 ```php
 use JeleDev\Shoppingcart\Facades\Cart;
@@ -152,6 +159,99 @@ echo Cart::total(); // 23.73
 ```
 
 The subtotal is 20.46 and VAT is 3.27. Each section starts a new example. Use `$item->rowId` from `add()` for line lookups. Examples using product codes assume a single matching line.
+
+### Unit prices without a cart
+
+`JeleDev\Shoppingcart\PriceCalculator` has been available since v3.2.0. It reads the current Laravel configuration. It does not create a product, `CartItem` or cart instance, access sessions, query the database or dispatch cart events.
+
+#### Catalog
+
+Use the original unit price before VAT. The optional second argument is a key in `cart.taxes` (0–3). Omitting it or passing `null` selects `cart.default_aliquot`. With the default configuration, a price of 100 yields the following values.
+
+```php
+use JeleDev\Shoppingcart\PriceCalculator;
+
+$rate = PriceCalculator::taxRate();                  // 16
+$tax = PriceCalculator::tax('100.00', 0);            // 16
+$gross = PriceCalculator::priceWithTax(100, null);    // 116
+$pricing = PriceCalculator::calculate(100, 0);
+```
+
+```json
+{
+    "price": 100,
+    "aliquot": 0,
+    "tax_rate": 16,
+    "tax": 16,
+    "price_tax": 116,
+    "driver": "HKA",
+    "decimals": 2
+}
+```
+
+Prices may be integers, floats or numeric strings. Invalid, negative, nonfinite or out-of-range prices, unknown keys, invalid catalogs and invalid monetary precision raise `InvalidArgumentException`. The price limit is 1,000,000,000 before VAT. `taxRate()` and `tax_rate` preserve the configured percentage's type. Monetary amounts are numbers without formatting.
+
+`driver` reports the effective unit strategy. GENERAL and HKA round unit VAT using HALF_UP. PNP truncates it. An unknown `cart.driver` falls back to GENERAL for units and HKA for the cart's fiscal settlement. `decimals` reflects `cart.format.decimals` (0–4).
+
+#### Formatting the price with VAT
+
+Use `number_format()` when displaying the price. With the default settings, `$gross` retains the numeric value `1160.143` and `$display` holds the string `"1160.14"`. With a decimal comma and a period as the thousands separator, the same amount appears as `"1.160,14"`.
+
+```php
+use JeleDev\Shoppingcart\PriceCalculator;
+
+$gross = PriceCalculator::priceWithTax('1000.123', 0);
+$display = number_format(
+    $gross,
+    config('cart.format.decimals'),
+    config('cart.format.decimal_point'),
+    config('cart.format.thousand_separator')
+);
+```
+
+#### Unit price versus invoice total
+
+`price` retains the original unit price as a float, just like `CartItem::price`. Only the VAT is quantized. `tax` matches `CartItem::unitTax` and `price_tax` matches the numeric `CartItem::priceTax` property. The sum can have more decimal places than the VAT. At 16% with two decimals, GENERAL gives unit VAT of 0.01 on 0.03125 and a gross unit price of 0.04125. A line of quantity one has a rounded base of 0.03 and line VAT of 0.00.
+
+For two units at 10.23, GENERAL gives 1.64 VAT per unit and 3.27 on the whole line. Use `CartItem::tax` for original line VAT and `Cart::summary()` for the final document, including adjustments and the driver's grouping rules. Multiplying unit VAT by quantity would give 3.28.
+
+#### API Resource
+
+Pass the product's already loaded `price` and `aliquot` attributes to expose the full breakdown.
+
+```php
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+use JeleDev\Shoppingcart\PriceCalculator;
+
+class ProductResource extends JsonResource
+{
+    public function toArray(Request $request): array
+    {
+        return [
+            'id' => $this->id,
+            'pricing' => PriceCalculator::calculate($this->price, $this->aliquot),
+        ];
+    }
+}
+```
+
+#### Eloquent model
+
+An accessor can expose the gross price as `$product->price_with_tax`. With `price = 100` and `aliquot = 2`, the default reduced rate gives 108.
+
+```php
+use Illuminate\Database\Eloquent\Model;
+use JeleDev\Shoppingcart\PriceCalculator;
+
+class Product extends Model
+{
+    public function getPriceWithTaxAttribute(): float
+    {
+        return PriceCalculator::priceWithTax($this->price, $this->aliquot);
+    }
+}
+```
 
 ## Customization
 

@@ -4,6 +4,12 @@
 
 El proyecto sigue el [versionado semántico](https://semver.org/).
 
+## 3.2.0 - 2026-12-18
+
+### Novedades
+
+- `JeleDev\Shoppingcart\PriceCalculator` ofrece `taxRate()`, `tax()`, `priceWithTax()` y `calculate()` para calcular [precios unitarios sin carrito](README.es.md#precios-unitarios-sin-carrito). Comparte el cálculo unitario de `CartItem` sin acceder a sesiones ni a la base de datos. Se conservan el IVA de línea y la liquidación del documento.
+
 ## 3.1.1 - 2026-12-18
 
 ### Cambios

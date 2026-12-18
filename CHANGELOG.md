@@ -4,6 +4,12 @@
 
 This project follows [Semantic Versioning](https://semver.org/).
 
+## 3.2.0 - 2026-12-18
+
+### Added
+
+- `JeleDev\Shoppingcart\PriceCalculator` exposes `taxRate()`, `tax()`, `priceWithTax()` and `calculate()` for [unit prices without a cart](README.md#unit-prices-without-a-cart). It uses the same unit calculations as `CartItem` without accessing sessions or the database. Line VAT and document settlement are unchanged.
+
 ## 3.1.1 - 2026-12-18
 
 ### Changed

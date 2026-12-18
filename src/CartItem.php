@@ -186,14 +186,13 @@ class CartItem implements Arrayable, Jsonable, \JsonSerializable
         if(empty($name)) {
             throw new \InvalidArgumentException('Please supply a valid name.');
         }
-        if (!is_numeric($price) || !is_finite((float) $price) || Money::compare($price, 0) < 0) throw new \InvalidArgumentException('Invalid price.');
-        Money::minorUnits($price);
+        $price = FiscalCalculator::unitPrice($price);
         $aliquot = $aliquot === null ? config('cart.default_aliquot') : $aliquot;
         FiscalCalculator::taxRate($aliquot);
 
         $this->id       = $id;
         $this->name     = $name;
-        $this->price    = floatval($price);
+        $this->price    = $price;
         $this->aliquot  = $aliquot;
         $this->options  = new CartItemOptions($options);
         $this->rowId = $this->generateRowId($id, $options);
@@ -365,7 +364,7 @@ class CartItem implements Arrayable, Jsonable, \JsonSerializable
     {
         $aliquot = $taxRate === null ? config('cart.default_aliquot') : $taxRate;
         $rate = $this->getTaxRate($aliquot);
-        $priceTax = $this->price + self::calculateTaxes($this->price, $rate);
+        $priceTax = FiscalCalculator::priceWithTax($this->price, self::calculateTaxes($this->price, $rate));
         if ((string) $this->aliquot !== (string) $aliquot) {
             $this->aliquot = $aliquot;
             $this->rowId = $this->identity();
@@ -406,7 +405,7 @@ class CartItem implements Arrayable, Jsonable, \JsonSerializable
     public function __get($attribute)
     {
         if ($attribute === 'priceTax') {
-            return $this->price + $this->unitTax;
+            return FiscalCalculator::priceWithTax($this->price, $this->unitTax);
         }
         if ($attribute === 'unitTax') {
             return self::calculateTaxes($this->price, $this->getTaxRate($this->aliquot));
@@ -471,23 +470,8 @@ class CartItem implements Arrayable, Jsonable, \JsonSerializable
     public static function calculateTaxes($price, $tax_rate)
     {
         FiscalCalculator::validateTaxRate($tax_rate);
-        switch (config('cart.driver')) {
-            case 'GENERAL':
-                return self::generalDriver($price, $tax_rate);
-                break;
 
-            case 'HKA':
-                return self::hkaDriver($price, $tax_rate);
-                break;
-
-            case 'PNP':
-                return self::pnpDriver($price, $tax_rate);
-                break;
-
-            default:
-                return self::generalDriver($price, $tax_rate);
-                break;
-        }
+        return FiscalCalculator::unitTax($price, $tax_rate, FiscalCalculator::unitDriver());
     }
 
     /**
@@ -502,7 +486,7 @@ class CartItem implements Arrayable, Jsonable, \JsonSerializable
      */
     protected static function generalDriver($price, $tax_rate)
     {
-        return Money::fromMinorUnits(Money::minorUnits($price * ($tax_rate / 100)));
+        return FiscalCalculator::unitTax($price, $tax_rate, 'GENERAL');
     }
 
     /**
@@ -517,7 +501,7 @@ class CartItem implements Arrayable, Jsonable, \JsonSerializable
      */
     protected static function hkaDriver($price, $tax_rate)
     {
-        return Money::fromMinorUnits(Money::minorUnits($price * ($tax_rate / 100)));
+        return FiscalCalculator::unitTax($price, $tax_rate, 'HKA');
     }
 
     /**
@@ -532,7 +516,7 @@ class CartItem implements Arrayable, Jsonable, \JsonSerializable
      */
     protected static function pnpDriver($price, $tax_rate)
     {
-        return Money::fromMinorUnits(Money::minorUnits($price * ($tax_rate / 100), true));
+        return FiscalCalculator::unitTax($price, $tax_rate, 'PNP');
     }
 
     /**

@@ -58,6 +58,46 @@ final class FiscalCalculator
         }
     }
 
+    /**
+     * Valida el precio original antes de convertirlo al tipo histórico de CartItem.
+     * minorUnits comprueba la precisión y el rango sin sustituir el precio por la base de línea.
+     *
+     * @throws \InvalidArgumentException Si el precio es negativo, no finito o está fuera de rango.
+     */
+    public static function unitPrice(mixed $price): float
+    {
+        if (!is_numeric($price) || !is_finite((float) $price) || Money::compare($price, 0) < 0) {
+            throw new \InvalidArgumentException('Invalid price.');
+        }
+
+        Money::minorUnits($price);
+
+        return (float) $price;
+    }
+
+    /** El cálculo unitario de CartItem históricamente usa GENERAL ante un driver desconocido. */
+    public static function unitDriver(): string
+    {
+        $driver = config('cart.driver');
+
+        return in_array($driver, ['HKA', 'PNP'], true) ? $driver : 'GENERAL';
+    }
+
+    /**
+     * Aplica una tasa ya validada a la base recibida, sin cuantizar previamente el precio.
+     * Conserva el orden de operaciones de CartItem::calculateTaxes() incluso en los límites.
+     */
+    public static function unitTax(mixed $price, mixed $rate, string $driver): int|float
+    {
+        return Money::fromMinorUnits(Money::minorUnits($price * ($rate / 100), $driver === 'PNP'));
+    }
+
+    /** Suma el IVA ya cuantizado al precio original sin volver a redondear el resultado. */
+    public static function priceWithTax(mixed $price, mixed $unitTax): int|float
+    {
+        return $price + $unitTax;
+    }
+
     /** Conserva HKA como alternativa histórica para un driver desconocido en Cart. */
     public static function driver()
     {
