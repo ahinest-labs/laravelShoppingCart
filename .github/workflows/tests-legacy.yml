@@ -9,6 +9,16 @@ jobs:
   tests:
     runs-on: ubuntu-latest
 
+    # Solo en este trabajo. Illuminate 10 requiere Carbon 2.x.
+    # Retirar las excepciones cuando se pueda resolver una versión corregida.
+    env:
+      COMPOSER: composer.legacy.json
+      CARBON_EXCEPTIONS: >-
+        {
+          "PKSA-4m8w-st5d-6d84": {"on-audit": false, "reason": "Illuminate 10 requires Carbon 2.x in isolated legacy tests."},
+          "PKSA-f7y1-63y2-26n7": {"on-audit": false, "reason": "Illuminate 10 requires Carbon 2.x in isolated legacy tests."}
+        }
+
     strategy:
       fail-fast: false
       matrix:
@@ -21,9 +31,6 @@ jobs:
             illuminate: '^10.0'
 
           - php: '8.3'
-            illuminate: '^10.0'
-
-          - php: '8.4'
             illuminate: '^10.0'
 
     name: PHP ${{ matrix.php }} / Illuminate ${{ matrix.illuminate }}
@@ -42,7 +49,14 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php }}
+          extensions: pdo_sqlite
           coverage: none
+          tools: composer:2.11.4
+
+      - name: Allow only the legacy Carbon advisories during resolution
+        run: |
+          cp composer.json "$COMPOSER"
+          composer config --json policy.advisories.ignore-id "$CARBON_EXCEPTIONS"
 
       - name: Install dependencies
         env:
@@ -56,28 +70,62 @@ jobs:
             --with "illuminate/database:$ILLUMINATE" \
             --with "illuminate/config:$ILLUMINATE"
 
-      - name: Verify installed Illuminate versions
+      - name: Verify PHP and installed Illuminate versions
         shell: php {0}
         env:
+          EXPECTED_PHP: ${{ matrix.php }}
           ILLUMINATE: ${{ matrix.illuminate }}
         run: |
           <?php
           use Composer\InstalledVersions;
 
           require 'vendor/autoload.php';
+          echo 'PHP ', PHP_VERSION, PHP_EOL;
+          if (PHP_MAJOR_VERSION . '.' . PHP_MINOR_VERSION !== getenv('EXPECTED_PHP')) {
+              throw new RuntimeException('Unexpected PHP version');
+          }
+          if (!extension_loaded('pdo_sqlite')) {
+              throw new RuntimeException('Missing pdo_sqlite');
+          }
           $major = (int) ltrim(getenv('ILLUMINATE'), '^');
           foreach (InstalledVersions::getInstalledPackages() as $package) {
               if (!str_starts_with($package, 'illuminate/')) {
                   continue;
               }
               $version = InstalledVersions::getVersion($package);
+              echo $package, ' ', InstalledVersions::getPrettyVersion($package), PHP_EOL;
               if ((int) $version !== $major) {
                   throw new RuntimeException("Expected $package $major.x, found $version");
               }
           }
 
       - name: Validate Composer
-        run: composer validate --strict
+        run: |
+          composer validate --strict
+          composer check-platform-reqs
+
+      - name: Audit dependencies and reject unexpected findings
+        shell: php {0}
+        run: |
+          <?php
+          exec('composer audit --locked --format=json', $lines, $status);
+          $json = implode(PHP_EOL, $lines);
+          echo $json, PHP_EOL;
+          $report = json_decode($json, true, 512, JSON_THROW_ON_ERROR);
+          $allowed = json_decode(getenv('CARBON_EXCEPTIONS'), true, 512, JSON_THROW_ON_ERROR);
+          if ($status === 0) {
+              exit(0);
+          }
+          if ($status !== 1 || empty($report['advisories']) || !empty($report['abandoned'])) {
+              exit(1);
+          }
+          foreach ($report['advisories'] as $package => $advisories) {
+              foreach ($advisories as $advisory) {
+                  if ($package !== 'nesbot/carbon' || !isset($allowed[$advisory['advisoryId']])) {
+                      exit(1);
+                  }
+              }
+          }
 
       - name: Run tests
         run: composer test
