@@ -1,5 +1,6 @@
 # Laravel Shopping Cart
 
+[![Laravel 10.x](https://img.shields.io/badge/Laravel-10.x-red.svg)](https://laravel.com/docs/10.x)
 [![Laravel 11.x](https://img.shields.io/badge/Laravel-11.x-red.svg)](https://laravel.com/docs/11.x)
 [![Laravel 12.x](https://img.shields.io/badge/Laravel-12.x-red.svg)](https://laravel.com/docs/12.x)
 [![Laravel 13.x](https://img.shields.io/badge/Laravel-13.x-red.svg)](https://laravel.com/docs/13.x)
@@ -31,15 +32,18 @@ La [guía de ajustes y migración](docs/adjustments.es.md) detalla la API, el or
 
 El paquete requiere PHP `^8.1` e `illuminate/collections`, `illuminate/support`, `illuminate/session` e `illuminate/events`. La aplicación debe tener habilitadas las sesiones. El mínimo efectivo de PHP depende de la versión de Laravel.
 
-| Laravel | PHP mínimo | PHP probado en GitHub Actions |
+| Laravel / Illuminate | PHP mínimo | PHP verificado localmente con PHPUnit |
 | --- | --- | --- |
+| 10.x (legacy) | 8.1 | 8.1, 8.2, 8.3 |
 | 11.x | 8.2 | 8.2, 8.3, 8.4 |
-| 12.x | 8.2 | 8.2, 8.3, 8.4 |
+| 12.x | 8.2 | 8.2, 8.3, 8.4, 8.5 |
 | 13.x | 8.3 | 8.3, 8.4, 8.5 |
 
-El [flujo principal](.github/workflows/tests.yml) prueba estas versiones de Illuminate en cada push y pull request. La compatibilidad con Laravel 13 comienza en Laravel Shopping Cart 3.1.0.
+La suite completa pasó en entornos PHP aislados con las versiones de Illuminate indicadas. El [flujo principal](.github/workflows/tests.yml) cubre las ramas 11.x a 13.x en cada push y pull request. La compatibilidad con Laravel 13 comienza en Laravel Shopping Cart 3.1.0.
 
-**Laravel 10.x tiene compatibilidad legacy declarada.** El [flujo legacy independiente](.github/workflows/tests-legacy.yml) contempla PHP 8.1–8.4 y se programa semanalmente o se inicia de forma manual. Composer bloquea la instalación por [avisos de seguridad de Carbon 2.x](CHANGELOG.es.md#limitación-conocida). Estas combinaciones siguen sin validar.
+**Laravel 10.x es una rama legacy.** El [flujo legacy independiente](.github/workflows/tests-legacy.yml) se ejecuta semanalmente y de forma manual. Illuminate 10 requiere Carbon 2.x. Las pruebas pasaron con Carbon 2.73.0 al permitir `PKSA-4m8w-st5d-6d84` y `PKSA-f7y1-63y2-26n7` durante la resolución de dependencias en ese entorno aislado. Ambos [avisos de Carbon](CHANGELOG.es.md#limitación-conocida) siguen visibles en `composer audit --locked`.
+
+**Superar las pruebas no significa que Laravel 10 esté libre de vulnerabilidades.** Las excepciones se limitan a las pruebas legacy. El paquete distribuido y la configuración de los consumidores permanecen intactos. Composer aún puede bloquear una instalación normal con Laravel 10.
 
 ## Instalación
 

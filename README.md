@@ -1,5 +1,6 @@
 # Laravel Shopping Cart
 
+[![Laravel 10.x](https://img.shields.io/badge/Laravel-10.x-red.svg)](https://laravel.com/docs/10.x)
 [![Laravel 11.x](https://img.shields.io/badge/Laravel-11.x-red.svg)](https://laravel.com/docs/11.x)
 [![Laravel 12.x](https://img.shields.io/badge/Laravel-12.x-red.svg)](https://laravel.com/docs/12.x)
 [![Laravel 13.x](https://img.shields.io/badge/Laravel-13.x-red.svg)](https://laravel.com/docs/13.x)
@@ -31,15 +32,18 @@ See the [adjustments and migration guide](docs/adjustments.md) for the full API,
 
 The package requires PHP `^8.1` and `illuminate/collections`, `illuminate/support`, `illuminate/session` and `illuminate/events`. Enable sessions in the application. The minimum PHP version depends on the Laravel release.
 
-| Laravel | Minimum PHP | PHP tested in GitHub Actions |
+| Laravel / Illuminate | Minimum PHP | PHP verified locally with PHPUnit |
 | --- | --- | --- |
+| 10.x (legacy) | 8.1 | 8.1, 8.2, 8.3 |
 | 11.x | 8.2 | 8.2, 8.3, 8.4 |
-| 12.x | 8.2 | 8.2, 8.3, 8.4 |
+| 12.x | 8.2 | 8.2, 8.3, 8.4, 8.5 |
 | 13.x | 8.3 | 8.3, 8.4, 8.5 |
 
-The [main workflow](.github/workflows/tests.yml) tests these Illuminate versions on every push and pull request. Laravel 13 support starts with Laravel Shopping Cart 3.1.0.
+The full suite passed in isolated PHP environments against the listed Illuminate versions. The [main workflow](.github/workflows/tests.yml) covers 11.x–13.x on pushes and pull requests. Laravel 13 support starts with Laravel Shopping Cart 3.1.0.
 
-**Laravel 10.x is a declared legacy target.** The separate [legacy workflow](.github/workflows/tests-legacy.yml) targets PHP 8.1–8.4 weekly and on demand. Composer blocks installation due to [Carbon 2.x security advisories](CHANGELOG.md#known-limitation). These combinations remain unverified.
+**Laravel 10.x is a legacy target.** The separate [legacy workflow](.github/workflows/tests-legacy.yml) runs weekly and on demand. Illuminate 10 requires Carbon 2.x. Tests passed with Carbon 2.73.0 by allowing `PKSA-4m8w-st5d-6d84` and `PKSA-f7y1-63y2-26n7` during dependency resolution in that isolated environment. Both [Carbon advisories](CHANGELOG.md#known-limitation) remain visible in `composer audit --locked`.
+
+**Passing tests do not make Laravel 10 free of vulnerabilities.** The exceptions apply only to legacy tests. They do not change the distributed package or consumer settings. Composer can still block a normal Laravel 10 installation.
 
 ## Installation
 

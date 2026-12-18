@@ -32,6 +32,9 @@ jobs:
           - php: '8.4'
             illuminate: '^12.0'
 
+          - php: '8.5'
+            illuminate: '^12.0'
+
           # Laravel / Illuminate 13
           - php: '8.3'
             illuminate: '^13.0'
@@ -58,6 +61,7 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php }}
+          extensions: pdo_sqlite
           coverage: none
 
       - name: Install dependencies
@@ -72,28 +76,40 @@ jobs:
             --with "illuminate/database:$ILLUMINATE" \
             --with "illuminate/config:$ILLUMINATE"
 
-      - name: Verify installed Illuminate versions
+      - name: Verify PHP and installed Illuminate versions
         shell: php {0}
         env:
+          EXPECTED_PHP: ${{ matrix.php }}
           ILLUMINATE: ${{ matrix.illuminate }}
         run: |
           <?php
           use Composer\InstalledVersions;
 
           require 'vendor/autoload.php';
+          echo 'PHP ', PHP_VERSION, PHP_EOL;
+          if (PHP_MAJOR_VERSION . '.' . PHP_MINOR_VERSION !== getenv('EXPECTED_PHP')) {
+              throw new RuntimeException('Unexpected PHP version');
+          }
+          if (!extension_loaded('pdo_sqlite')) {
+              throw new RuntimeException('Missing pdo_sqlite');
+          }
           $major = (int) ltrim(getenv('ILLUMINATE'), '^');
           foreach (InstalledVersions::getInstalledPackages() as $package) {
               if (!str_starts_with($package, 'illuminate/')) {
                   continue;
               }
               $version = InstalledVersions::getVersion($package);
+              echo $package, ' ', InstalledVersions::getPrettyVersion($package), PHP_EOL;
               if ((int) $version !== $major) {
                   throw new RuntimeException("Expected $package $major.x, found $version");
               }
           }
 
       - name: Validate Composer
-        run: composer validate --strict
+        run: |
+          composer validate --strict
+          composer check-platform-reqs
+          composer audit --locked
 
       - name: Run tests
         run: composer test

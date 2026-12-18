@@ -4,9 +4,17 @@
 
 El proyecto sigue el [versionado semántico](https://semver.org/).
 
-## Sin publicar
+## 3.1.1 - 2026-12-18
 
-- Se actualizaron ambas guías con las combinaciones probadas de PHP e Illuminate, el bloqueo de instalación en Laravel 10 y ejemplos de totales de factura y operaciones con carritos almacenados.
+### Cambios
+
+- Se actualizaron ambas guías con la matriz de compatibilidad verificada, la limitación de instalación en Laravel 10 y ejemplos de totales de factura y operaciones con carritos almacenados.
+- Se añadió PHP 8.5 para Illuminate 12 en el [flujo principal](.github/workflows/tests.yml). El [flujo legacy](.github/workflows/tests-legacy.yml) cubre Illuminate 10 con PHP 8.1–8.3 y retira la fila de PHP 8.4. Ambos flujos comprueban la versión de PHP, los componentes Illuminate instalados y los requisitos de plataforma.
+- La suite completa de PHPUnit pasó localmente en las 13 combinaciones de la [tabla de compatibilidad](README.es.md#requisitos-y-compatibilidad). Se conservan las restricciones públicas de dependencias.
+
+### Seguridad
+
+- CI audita las dependencias resueltas. Solo las pruebas aisladas de Illuminate 10 permiten `PKSA-4m8w-st5d-6d84` y `PKSA-f7y1-63y2-26n7` durante la resolución. Carbon 2.73.0 sigue afectado por ambos problemas de consumo excesivo de CPU. La auditoría mantiene visibles los dos avisos y cualquier aviso imprevisto hace fallar el trabajo. Las excepciones no se aplican a los consumidores.
 
 ## 3.1.0 - 2026-12-15
 
