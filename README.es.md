@@ -19,6 +19,7 @@ Laravel Shopping Cart guarda productos y ajustes en la sesión de Laravel. Calcu
 
 ## Características
 
+- Calcular [precios unitarios e IVA sin carrito](#precios-unitarios-sin-carrito) para catálogos y API.
 - Gestionar cantidades, variantes de producto y carritos independientes. Buscar líneas por `rowId` o código de producto inequívoco.
 - Aplicar costos ITEM y PRORATED, propinas, descuentos de línea y de documento, y observaciones estructuradas.
 - Calcular el IVA con GENERAL, HKA o PNP a una precisión de 0 a 4 decimales. Usar `content()` para los productos originales y `summary()` para las bases ajustadas de la factura.
@@ -30,7 +31,7 @@ La [guía de ajustes y migración](docs/adjustments.es.md) detalla la API, el or
 
 ## Requisitos y compatibilidad
 
-El paquete requiere PHP `^8.1` e `illuminate/collections`, `illuminate/support`, `illuminate/session` e `illuminate/events`. La aplicación debe tener habilitadas las sesiones. El mínimo efectivo de PHP depende de la versión de Laravel.
+El paquete requiere PHP `^8.1` e `illuminate/collections`, `illuminate/support`, `illuminate/session` e `illuminate/events`. Las operaciones del carrito requieren sesión. `PriceCalculator` solo necesita la configuración del paquete. El mínimo efectivo de PHP depende de la versión de Laravel.
 
 | Laravel / Illuminate | PHP mínimo | PHP verificado localmente con PHPUnit |
 | --- | --- | --- |
@@ -59,6 +60,12 @@ También se puede añadir el siguiente requisito a `composer.json` y resolverlo 
         "ahinest/laravelshoppingcart": "^3.1"
     }
 }
+```
+
+Si la aplicación usa `PriceCalculator`, exige como mínimo la versión 3.2.0 dentro de la serie 3.x.
+
+```bash
+composer require ahinest/laravelshoppingcart:^3.2
 ```
 
 Laravel descubre automáticamente `JeleDev\Shoppingcart\ShoppingcartServiceProvider` y el alias `Cart`. Si se desactiva el descubrimiento, registrar el proveedor manualmente e importar la fachada como se indica en [Uso](#uso).
@@ -139,7 +146,7 @@ Consultar la [guía de ajustes](docs/adjustments.es.md) para las fórmulas, la c
 
 ## Uso
 
-En una petición de Laravel con sesión activa, comenzar con un carrito vacío y la configuración predeterminada. Importar la fachada una vez para todos los ejemplos.
+En una petición de Laravel con sesión activa, comenzar con un carrito vacío y la configuración predeterminada. Importar la fachada una vez para los ejemplos del carrito.
 
 ```php
 use JeleDev\Shoppingcart\Facades\Cart;
@@ -152,6 +159,99 @@ echo Cart::total(); // 23.73
 ```
 
 El subtotal es 20.46 y el IVA es 3.27. Cada sección comienza un ejemplo nuevo. Usar `$item->rowId` del resultado de `add()` para buscar una línea. Los ejemplos con códigos de producto suponen una sola línea coincidente.
+
+### Precios unitarios sin carrito
+
+`JeleDev\Shoppingcart\PriceCalculator` está disponible desde v3.2.0. Lee la configuración vigente de Laravel. No crea productos, objetos `CartItem` ni instancias del carrito. Tampoco accede a sesiones, consulta la base de datos ni emite eventos del carrito.
+
+#### Catálogo
+
+Usar el precio unitario original sin IVA. El segundo argumento opcional es una clave de `cart.taxes` (0–3). Si se omite o se pasa `null`, se usa `cart.default_aliquot`. Con la configuración predeterminada, un precio de 100 produce estos valores.
+
+```php
+use JeleDev\Shoppingcart\PriceCalculator;
+
+$rate = PriceCalculator::taxRate();                  // 16
+$tax = PriceCalculator::tax('100.00', 0);            // 16
+$gross = PriceCalculator::priceWithTax(100, null);    // 116
+$pricing = PriceCalculator::calculate(100, 0);
+```
+
+```json
+{
+    "price": 100,
+    "aliquot": 0,
+    "tax_rate": 16,
+    "tax": 16,
+    "price_tax": 116,
+    "driver": "HKA",
+    "decimals": 2
+}
+```
+
+El precio admite enteros, flotantes y cadenas numéricas. Los precios inválidos, negativos, no finitos o fuera de rango, las claves desconocidas, los catálogos inválidos y la precisión monetaria inválida provocan `InvalidArgumentException`. El límite del precio sin IVA es 1 000 000 000. `taxRate()` y `tax_rate` conservan el tipo del porcentaje configurado. Los importes son números sin formato.
+
+`driver` indica la estrategia unitaria efectiva. GENERAL y HKA redondean el IVA unitario con HALF_UP. PNP lo trunca. Si `cart.driver` es desconocido, el cálculo unitario usa GENERAL y la liquidación fiscal del carrito usa HKA. `decimals` refleja `cart.format.decimals` (0–4).
+
+#### Formato del precio con IVA
+
+Usa `number_format()` al mostrar el precio. Con la configuración predeterminada, `$gross` conserva el valor numérico `1160.143` y `$display` contiene la cadena `"1160.14"`. Con coma decimal y punto de miles, la misma cantidad se muestra como `"1.160,14"`.
+
+```php
+use JeleDev\Shoppingcart\PriceCalculator;
+
+$gross = PriceCalculator::priceWithTax('1000.123', 0);
+$display = number_format(
+    $gross,
+    config('cart.format.decimals'),
+    config('cart.format.decimal_point'),
+    config('cart.format.thousand_separator')
+);
+```
+
+#### Precio unitario y total de factura
+
+`price` conserva el precio unitario original como flotante, igual que `CartItem::price`. Solo se cuantiza el IVA. `tax` coincide con `CartItem::unitTax` y `price_tax` con la propiedad numérica `CartItem::priceTax`. La suma puede tener más decimales que el IVA. Al 16 % con dos decimales, GENERAL calcula un IVA unitario de 0.01 sobre 0.03125 y un precio con IVA de 0.04125. Una línea de una unidad tiene una base redondeada de 0.03 y un IVA de línea de 0.00.
+
+Para dos unidades a 10.23, GENERAL calcula 1.64 de IVA por unidad y 3.27 para toda la línea. Usar `CartItem::tax` para el IVA de la línea original y `Cart::summary()` para el documento final, incluidos los ajustes y las reglas de agrupación del driver. Multiplicar el IVA unitario por la cantidad daría 3.28.
+
+#### API Resource
+
+Pasar los atributos `price` y `aliquot` ya cargados del producto para exponer el desglose completo.
+
+```php
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+use JeleDev\Shoppingcart\PriceCalculator;
+
+class ProductResource extends JsonResource
+{
+    public function toArray(Request $request): array
+    {
+        return [
+            'id' => $this->id,
+            'pricing' => PriceCalculator::calculate($this->price, $this->aliquot),
+        ];
+    }
+}
+```
+
+#### Modelo Eloquent
+
+Un accesor permite consultar el precio con IVA mediante `$product->price_with_tax`. Con `price = 100` y `aliquot = 2`, la tasa reducida predeterminada da 108.
+
+```php
+use Illuminate\Database\Eloquent\Model;
+use JeleDev\Shoppingcart\PriceCalculator;
+
+class Product extends Model
+{
+    public function getPriceWithTaxAttribute(): float
+    {
+        return PriceCalculator::priceWithTax($this->price, $this->aliquot);
+    }
+}
+```
 
 ## Personalización
 
